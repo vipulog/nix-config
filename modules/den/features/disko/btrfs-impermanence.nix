@@ -7,9 +7,9 @@
       lib,
       ...
     }: let
-      cfg = config.disko.btrfs-impermanence;
+      cfg = config.disko.btrfsImpermanence;
     in {
-      options.disko.btrfs-impermanence = {
+      options.disko.btrfsImpermanence = {
         enable = lib.mkOption {
           type = lib.types.bool;
           default = true;
@@ -69,13 +69,13 @@
 
         persistMp = lib.mkOption {
           type = lib.types.str;
-          default = config.ephemeral-host.persistMp or "/persistent";
+          default = config.ephemeralHost.persistMp or "/persistent";
           description = "Mountpoint for persistent data.";
         };
 
         nixMp = lib.mkOption {
           type = lib.types.str;
-          default = config.ephemeral-host.nixMp or "/nix";
+          default = config.ephemeralHost.nixMp or "/nix";
           description = "Mountpoint for the nix store.";
         };
       };

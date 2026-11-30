@@ -21,7 +21,7 @@
     secretsDir = "${inputs.my-secrets}/secrets/sops";
 
     sharedModule = {
-      sops-nix = {
+      sops = {
         inherit secretsDir;
         sharedSopsFile = "${secretsDir}/shared.yaml";
       };

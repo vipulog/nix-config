@@ -46,7 +46,7 @@
         priority = 100;
       };
 
-      disko.btrfs-impermanence = {
+      disko.btrfsImpermanence = {
         device = "/dev/nvme0n1";
         swap.enable = true;
         snapshots = true;

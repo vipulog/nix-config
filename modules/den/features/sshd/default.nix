@@ -10,7 +10,7 @@
       ...
     }: let
       hostIdFilePath = mkHostIdFilePath {hostname = host.name;};
-      isEphemeralHost = config.ephemeral-host.enable or false;
+      isEphemeralHost = config.ephemeralHost.enable or false;
 
       joinPath = segs: let
         clean = builtins.filter (s: s != null) segs;
@@ -20,7 +20,7 @@
         "/" + lib.concatStringsSep "/" nonEmpty;
 
       sopsHostIdFilePath = joinPath [
-        (lib.optionalString isEphemeralHost config.ephemeral-host.persistMp)
+        (lib.optionalString isEphemeralHost config.ephemeralHost.persistMp)
         hostIdFilePath
       ];
     in

@@ -40,7 +40,7 @@
 
         (lib.optionalAttrs (options ? sops) {
           sops = {
-            secrets.github-mcp-pat.sopsFile = config.sops-nix.sharedSopsFile;
+            secrets.github-mcp-pat.sopsFile = config.sops.sharedSopsFile;
 
             templates.github-mcp-env = {
               content = ''

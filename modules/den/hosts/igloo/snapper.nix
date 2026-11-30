@@ -3,7 +3,7 @@
     nixos = {config, ...}: {
       services.snapper = {
         configs.persistent = {
-          SUBVOLUME = config.ephemeral-host.persistMp;
+          SUBVOLUME = config.ephemeralHost.persistMp;
           ALLOW_USERS = ["tux"];
           SYNC_ACL = true;
           TIMELINE_CREATE = true;

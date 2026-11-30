@@ -68,7 +68,7 @@
         priority = 100;
       };
 
-      disko.btrfs-impermanence.device = "/dev/sda";
+      disko.btrfsImpermanence.device = "/dev/sda";
       sops.secrets.root-password.neededForUsers = true;
 
       services = {

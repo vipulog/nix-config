@@ -28,7 +28,7 @@
       lib,
       ...
     }: {
-      options.sops-nix = {
+      options.sops = {
         secretsDir = lib.mkOption {
           type = lib.types.nullOr lib.types.path;
           default = null;
@@ -59,7 +59,7 @@
       config,
       ...
     }: let
-      cfg = config.sops-nix;
+      cfg = config.sops;
     in {
       imports = [
         inputs.sops-nix.nixosModules.sops
@@ -80,7 +80,7 @@
       config,
       ...
     }: let
-      cfg = config.sops-nix;
+      cfg = config.sops;
     in {
       imports = [
         inputs.sops-nix.darwinModules.sops
@@ -102,7 +102,7 @@
       config,
       ...
     }: let
-      cfg = config.sops-nix;
+      cfg = config.sops;
     in {
       imports = [
         inputs.sops-nix.homeManagerModules.sops

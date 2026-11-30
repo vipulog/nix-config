@@ -23,8 +23,8 @@
           policy.route {
             fromClass = "persist-host";
             intoClass = host.class;
-            path = ["ephemeral-host" "persist-host"];
-            guard = {options, ...}: options ? ephemeral-host;
+            path = ["ephemeralHost" "persistHost"];
+            guard = {options, ...}: options ? ephemeralHost;
           }
         );
 
@@ -38,9 +38,9 @@
           policy.route {
             fromClass = "persist-user";
             intoClass = host.class;
-            path = ["ephemeral-host" "persist-users" user.name];
+            path = ["ephemeralHost" "persistUser" user.name];
             receiver = host;
-            guard = {options, ...}: options ? ephemeral-host;
+            guard = {options, ...}: options ? ephemeralHost;
           }
         );
     };
@@ -54,13 +54,13 @@
         config,
         ...
       }: let
-        cfg = config.ephemeral-host;
+        cfg = config.ephemeralHost;
         inherit (self.lib.den.ephemeral-host) mkPersistSubmodule persistToPreservation;
         persistSubmodule = mkPersistSubmodule {inherit options;};
       in {
         imports = [inputs.preservation.nixosModules.default];
 
-        options.ephemeral-host = {
+        options.ephemeralHost = {
           enable = lib.mkOption {
             type = lib.types.bool;
             default = true;
@@ -79,13 +79,13 @@
             description = "Mountpoint for the persistent data.";
           };
 
-          persist-host = lib.mkOption {
+          persistHost = lib.mkOption {
             type = persistSubmodule;
             default = {};
             description = "Host-level persist definitions.";
           };
 
-          persist-users = lib.mkOption {
+          persistUser = lib.mkOption {
             type = lib.types.attrsOf persistSubmodule;
             default = {};
             description = "User-level persist definitions.";
@@ -102,15 +102,15 @@
             enable = true;
 
             preserveAt.${cfg.persistMp} = {
-              files = persistToPreservation cfg.persist-host.files;
-              directories = persistToPreservation cfg.persist-host.directories;
+              files = persistToPreservation cfg.persistHost.files;
+              directories = persistToPreservation cfg.persistHost.directories;
 
               users =
                 lib.mapAttrs (_username: userPersist: {
                   files = persistToPreservation userPersist.files;
                   directories = persistToPreservation userPersist.directories;
                 })
-                cfg.persist-users;
+                cfg.persistUser;
             };
           };
         };
@@ -118,7 +118,7 @@
 
       persist-defaults = {
         nixos = {config, ...}: let
-          inherit (config.ephemeral-host) persistMp;
+          inherit (config.ephemeralHost) persistMp;
         in {
           boot.initrd.systemd.tmpfiles.settings.preservation."/sysroot/state/etc/machine-id".f = {
             argument = "uninitialized";
