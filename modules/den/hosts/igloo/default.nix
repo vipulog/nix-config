@@ -1,6 +1,8 @@
 {den, ...}: {
   den.hosts.x86_64-linux.igloo = {
-    users.tux = {};
+    users.tux = {
+      classes = ["homeManager"];
+    };
   };
 
   den.aspects.igloo = {
@@ -9,6 +11,8 @@
       den.aspects.ephemeral-host
       den.aspects.disko.btrfs-impermanence
       den.aspects.igloo.snapper
+      den.aspects.home-manager
+      den.aspects.nur
       den.aspects.bootvine
       den.aspects.my-secrets
       den.aspects.sudo

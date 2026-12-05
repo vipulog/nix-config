@@ -25,8 +25,8 @@ locally rather than in `flake.nix`.
 - [`modules/checks/`](modules/checks/),
   [`modules/devshell/`](modules/devshell/),
   [`modules/pre-commit/`](modules/pre-commit/),
-  [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell commands,
-  git hooks, and formatting
+  [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell commands, git
+  hooks, and formatting
 
 ## How-To Recipes
 
@@ -65,10 +65,13 @@ building or checking.
 }
 ```
 
-3. For a server/headless host without Home Manager, set
-   `users.root.classes = ["user"];` and
-   `excludes = [den.aspects.home-manager den.aspects.nur];` on
-   `den.aspects.<host>`.
+3. To enable Home Manager on a host, set
+   `users.<user>.classes = ["homeManager"];` and include
+   `den.aspects.home-manager` (and `den.aspects.nur` if needed) in
+   `den.aspects.<host>.includes` and
+   `den.aspects.<host>.provides.to-users.includes` (under
+   `modules/den/hosts/<host>/users/default.nix`). Server/headless hosts using
+   `users.root = {};` default `classes` to `["user"]` without Home Manager.
 4. If using `my-secrets`, add `<host>.yaml` in `my-secrets/secrets/sops/` (and
    `<user>_<host>.yaml` for hosted HM users).
 
@@ -99,8 +102,9 @@ building or checking.
 
 2. Attach the user to any host via
    `den.hosts.<system>.<host>.users.<user> = {};` (which defaults `classes` to
-   `["homeManager"]`), or expose a standalone home in
-   `modules/den/homes/<user>/default.nix` via `den.homes.<system>.<user> = {};`.
+   `["user"]`; set `classes = ["homeManager"];` to enable Home Manager), or
+   expose a standalone home in `modules/den/homes/<user>/default.nix` via
+   `den.homes.<system>.<user> = {};`.
 3. Put machine-specific user config in
    `modules/den/hosts/<host>/users/<user>/default.nix` under
    `den.aspects."<user>@<host>"` (for example `den.batteries.primary-user`,

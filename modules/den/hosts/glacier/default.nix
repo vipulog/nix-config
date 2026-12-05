@@ -33,11 +33,6 @@
       den.aspects.glacier.beszel
     ];
 
-    excludes = [
-      den.aspects.home-manager
-      den.aspects.nur
-    ];
-
     nixos = {config, ...}: {
       boot = {
         kernelParams = [
