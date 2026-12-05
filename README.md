@@ -22,10 +22,11 @@ locally rather than in `flake.nix`.
 - [`modules/den/features/`](modules/den/features/) — reusable feature modules
   for hosts and users
 - [`modules/nvf/`](modules/nvf/) — standalone `nvf` Neovim packages
-- [`modules/devshell/`](modules/devshell/),
+- [`modules/checks/`](modules/checks/),
+  [`modules/devshell/`](modules/devshell/),
   [`modules/pre-commit/`](modules/pre-commit/),
-  [`modules/treefmt/`](modules/treefmt/) — devshell commands, git hooks, and
-  formatting
+  [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell commands,
+  git hooks, and formatting
 
 ## How-To Recipes
 
