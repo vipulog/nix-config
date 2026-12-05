@@ -8,10 +8,6 @@
       imports = [sharedModule];
     };
 
-    darwin = {pkgs, ...}: {
-      environment.systemPackages = [pkgs.chromium];
-    };
-
     homeManager = {
       imports = [sharedModule];
     };

@@ -2,7 +2,7 @@
   den.aspects.lutris = {
     includes = [den.aspects.gaming];
 
-    os = {pkgs, ...}: {
+    nixos = {pkgs, ...}: {
       environment.systemPackages = [
         (pkgs.lutris.override {steamSupport = false;})
       ];

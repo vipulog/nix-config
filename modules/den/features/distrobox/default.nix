@@ -2,7 +2,7 @@
   den.aspects.distrobox = {
     includes = [den.aspects.podman];
 
-    os = {pkgs, ...}: {
+    nixos = {pkgs, ...}: {
       environment.systemPackages = [pkgs.distrobox];
     };
 
