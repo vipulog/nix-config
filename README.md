@@ -143,8 +143,12 @@ building or checking.
 ## Commands
 
 ```sh
-# Enter devshell (provides nh host-{build,test,boot,switch} helpers and git hooks)
+# Enter devshell (provides `nh`, per-host/home commands, and git hooks)
 nix develop
+
+# Build or apply a host/home configuration inside the devshell
+igloo test --ask
+igloo switch --ask
 
 # Regenerate flake.nix after editing any module's `flake-file.inputs`
 nix run .#write-flake

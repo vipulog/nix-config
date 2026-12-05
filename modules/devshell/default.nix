@@ -1,8 +1,6 @@
 {
-  lib,
   den,
   inputs,
-  self,
   ...
 }: {
   imports = [inputs.devshell.flakeModule];
@@ -20,8 +18,6 @@
     ...
   }: let
     denShell = den.lib.nh.denShell {fromFlake = true;} pkgs;
-    withHostNh = self.lib.den.withHostNh pkgs;
-    addCategory = category: map (cmd: cmd // {inherit category;});
   in {
     devshells.default = {
       packagesFrom = [
@@ -30,50 +26,12 @@
         denShell
       ];
 
-      env = [
+      commands = [
         {
-          name = "HOST_NAME";
-          eval = "$(hostname -s)";
+          name = "fmt";
+          help = "formats the code";
+          command = "nix fmt $@";
         }
-        {
-          name = "NIX_SYSTEM";
-          eval = "$(nix-instantiate --raw --strict --eval -E builtins.currentSystem)";
-        }
-      ];
-
-      commands = lib.flatten [
-        [
-          {
-            name = "fmt";
-            help = "formats the code";
-            command = "nix fmt $@";
-          }
-        ]
-
-        (
-          lib.pipe [
-            {
-              name = "host-build";
-              help = "builds the configuration";
-              command = withHostNh "build";
-            }
-            {
-              name = "host-test";
-              help = "builds and activates the configuration";
-              command = withHostNh "test --ask";
-            }
-            {
-              name = "host-boot";
-              help = "builds the configuration and sets it as the boot default";
-              command = withHostNh "boot --ask";
-            }
-            {
-              name = "host-switch";
-              help = "builds, activates, and sets the configuration as the boot default";
-              command = withHostNh "switch --ask";
-            }
-          ] [(addCategory "[host commands]")]
-        )
       ];
 
       devshell.startup = {
