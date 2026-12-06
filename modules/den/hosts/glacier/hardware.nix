@@ -7,6 +7,8 @@
     }: {
       imports = [(modulesPath + "/profiles/qemu-guest.nix")];
 
+      nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
+
       boot = {
         kernelModules = [];
         extraModulePackages = [];
@@ -22,8 +24,6 @@
           ];
         };
       };
-
-      nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
     };
   };
 }

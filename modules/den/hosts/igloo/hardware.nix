@@ -11,6 +11,11 @@
         inputs.nixos-hardware.nixosModules.dell-latitude-7490
       ];
 
+      nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+
+      hardware.cpu.intel.updateMicrocode =
+        lib.mkDefault config.hardware.enableRedistributableFirmware;
+
       boot = {
         kernelModules = ["kvm-intel"];
         extraModulePackages = [];
@@ -25,11 +30,6 @@
           ];
         };
       };
-
-      nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-
-      hardware.cpu.intel.updateMicrocode =
-        lib.mkDefault config.hardware.enableRedistributableFirmware;
     };
   };
 }
