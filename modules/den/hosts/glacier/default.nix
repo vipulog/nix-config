@@ -1,8 +1,4 @@
-{
-  den,
-  self,
-  ...
-}: {
+{den, ...}: {
   den.hosts.aarch64-linux.glacier = {
     channel = "unstable";
 
@@ -80,7 +76,7 @@
         hashedPasswordFile = config.sops.secrets.root-password.path;
 
         openssh.authorizedKeys.keyFiles = [
-          "${self}/modules/den/hosts/igloo/users/tux/res/id_tux_igloo.pub"
+          ../igloo/users/tux/res/id_tux_igloo.pub
         ];
       };
 

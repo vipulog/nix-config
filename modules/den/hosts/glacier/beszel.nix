@@ -1,8 +1,4 @@
-{
-  lib,
-  self,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.glacier.beszel = {
     nixos = {config, ...}: let
       svc = config.glacier.services.beszel;
@@ -42,7 +38,7 @@
 
           environment = {
             LISTEN = "127.0.0.1:45876";
-            KEY_FILE = "${self}/modules/den/hosts/glacier/res/id_beszel_glacier.pub";
+            KEY_FILE = "${./res/id_beszel_glacier.pub}";
             FILESYSTEM = "sda3__system";
             EXTRA_FILESYSTEMS = "sdb__data";
           };
