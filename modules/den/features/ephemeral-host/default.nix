@@ -2,7 +2,6 @@
   den,
   lib,
   inputs,
-  self,
   ...
 }: {
   flake-file.inputs = {
@@ -55,7 +54,8 @@
         ...
       }: let
         cfg = config.ephemeralHost;
-        inherit (self.lib.den.ephemeral-host) mkPersistSubmodule persistToPreservation;
+        helpers = import ./_helpers.nix {inherit lib;};
+        inherit (helpers) mkPersistSubmodule persistToPreservation;
         persistSubmodule = mkPersistSubmodule {inherit options;};
       in {
         imports = [inputs.preservation.nixosModules.default];
