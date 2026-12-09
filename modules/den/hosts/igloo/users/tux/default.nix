@@ -3,6 +3,8 @@
     includes = [
       den.batteries.primary-user
       den.aspects.personal.secrets
+      den.aspects.personal.data
+      den.aspects.personal.data.sync
       den.aspects.tailscale
       den.aspects.niri-de
       den.aspects.podman
@@ -17,7 +19,6 @@
       den.aspects.sable
       den.aspects.vesktop
       den.aspects.oxidezap
-      den.aspects."tux@igloo".syncthing
     ];
 
     user = {config, ...}: {
@@ -66,14 +67,6 @@
             y = 24;
           };
         };
-      };
-    };
-
-    persist-user = {
-      directories = {
-        "Backups".enable = true;
-        "DCIM".enable = true;
-        "Recordings".enable = true;
       };
     };
   };
