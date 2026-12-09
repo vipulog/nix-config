@@ -22,7 +22,6 @@
       cursor
       layer-rules
       window-rules
-      workspaces
     ];
 
     nixos = {pkgs, ...}: {
