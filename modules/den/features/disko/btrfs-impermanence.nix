@@ -71,12 +71,20 @@
           type = lib.types.str;
           default = config.ephemeralHost.persistMp or "/persistent";
           description = "Mountpoint for persistent data.";
+
+          defaultText =
+            lib.literalExpression
+            ''config.ephemeralHost.persistMp or "/persistent"'';
         };
 
         nixMp = lib.mkOption {
           type = lib.types.str;
           default = config.ephemeralHost.nixMp or "/nix";
           description = "Mountpoint for the nix store.";
+
+          defaultText =
+            lib.literalExpression
+            ''config.ephemeralHost.nixMp or "/nix"'';
         };
       };
 

@@ -46,6 +46,12 @@
                   if config.subdomain == null
                   then cfg.domain
                   else "${config.subdomain}.${cfg.domain}";
+
+                defaultText = lib.literalExpression ''
+                  if config.subdomain == null
+                  then config.glacier.domain
+                  else "''${config.subdomain}.''${config.glacier.domain}"
+                '';
               };
 
               url = lib.mkOption {
@@ -53,6 +59,10 @@
                 readOnly = true;
                 default = "https://${config.fqdn}";
                 description = "Computed public HTTPS URL.";
+
+                defaultText =
+                  lib.literalExpression
+                  ''"https://''${config.fqdn}"'';
               };
 
               localAddr = lib.mkOption {
@@ -60,6 +70,10 @@
                 readOnly = true;
                 default = "${config.host}:${toString config.port}";
                 description = "Computed host:port listen address.";
+
+                defaultText =
+                  lib.literalExpression
+                  ''"''${config.host}:''${toString config.port}"'';
               };
 
               proxy = {
