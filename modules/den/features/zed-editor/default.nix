@@ -56,9 +56,11 @@
               binary.path = "${pkgs.nil}/bin/nil";
 
               initialization_options = {
-                formatting = {
-                  command = ["${pkgs.alejandra}/bin/alejandra" "--quiet" "--"];
-                };
+                formatting.command = [
+                  "${pkgs.alejandra}/bin/alejandra"
+                  "--quiet"
+                  "--"
+                ];
               };
             };
           };

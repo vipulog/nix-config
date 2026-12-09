@@ -105,12 +105,14 @@
               files = persistToPreservation cfg.persistHost.files;
               directories = persistToPreservation cfg.persistHost.directories;
 
-              users =
-                lib.mapAttrs (_username: userPersist: {
-                  files = persistToPreservation userPersist.files;
-                  directories = persistToPreservation userPersist.directories;
-                })
-                cfg.persistUser;
+              users = lib.pipe cfg.persistUser [
+                (lib.mapAttrs (
+                  _username: userPersist: {
+                    files = persistToPreservation userPersist.files;
+                    directories = persistToPreservation userPersist.directories;
+                  }
+                ))
+              ];
             };
           };
         };
@@ -120,8 +122,10 @@
         nixos = {config, ...}: let
           inherit (config.ephemeralHost) persistMp;
         in {
-          boot.initrd.systemd.tmpfiles.settings.preservation."/sysroot/state/etc/machine-id".f = {
-            argument = "uninitialized";
+          boot.initrd.systemd.tmpfiles.settings = {
+            preservation."/sysroot/state/etc/machine-id".f = {
+              argument = "uninitialized";
+            };
           };
 
           systemd.services.systemd-machine-id-commit = {

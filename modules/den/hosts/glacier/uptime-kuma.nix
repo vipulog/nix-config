@@ -1,9 +1,9 @@
 {lib, ...}: {
   den.aspects.glacier.uptime-kuma = {
     nixos = {config, ...}: let
-      svc = config.glacier.services."uptime-kuma";
+      svc = config.glacier.services.uptime-kuma;
     in {
-      glacier.services."uptime-kuma" = {
+      glacier.services.uptime-kuma = {
         subdomain = "status";
         port = 3001;
 

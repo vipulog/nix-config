@@ -14,7 +14,11 @@
         locations."/" = {
           proxyPass = "http://${svc.localAddr}";
           proxyWebsockets = true;
-          extraConfig = lib.mkIf (svc.proxy.extraConfig != "") svc.proxy.extraConfig;
+
+          extraConfig =
+            lib.mkIf
+            (svc.proxy.extraConfig != "")
+            svc.proxy.extraConfig;
         };
       };
 
@@ -23,14 +27,6 @@
         (lib.mapAttrs' (_: svc: lib.nameValuePair svc.fqdn (mkVhost svc)))
       ];
     in {
-      sops = {
-        secrets.duckdns-token = {};
-
-        templates.duckdns-env.content = ''
-          DUCKDNS_TOKEN=${config.sops.placeholder.duckdns-token}
-        '';
-      };
-
       security.acme = {
         acceptTerms = true;
         defaults.email = "vipultyagi@duck.com";
@@ -41,6 +37,14 @@
           extraDomainNames = ["*.${domain}"];
           group = "nginx";
         };
+      };
+
+      sops = {
+        secrets.duckdns-token = {};
+
+        templates.duckdns-env.content = ''
+          DUCKDNS_TOKEN=${config.sops.placeholder.duckdns-token}
+        '';
       };
 
       services.nginx = {

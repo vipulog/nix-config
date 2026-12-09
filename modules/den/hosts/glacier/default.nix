@@ -18,17 +18,17 @@
       den.aspects.personal.data.backup
       den.aspects.sshd
       den.aspects.tailscale
-      den.aspects.glacier.services
       den.aspects.glacier.postgresql
+      den.aspects.glacier.services
       den.aspects.glacier.reverse-proxy
       den.aspects.glacier.homepage
       den.aspects.glacier.syncthing
       den.aspects.glacier.vaultwarden
       den.aspects.glacier.immich
       den.aspects.glacier.paperless
+      den.aspects.glacier.beszel
       den.aspects.glacier.ntfy
       den.aspects.glacier.uptime-kuma
-      den.aspects.glacier.beszel
     ];
 
     nixos = {config, ...}: {
@@ -48,13 +48,7 @@
         };
       };
 
-      fileSystems."/srv" = {
-        device = "/dev/disk/by-label/srv";
-        fsType = "btrfs";
-        options = ["defaults" "noatime"];
-      };
-
-      networking.useDHCP = true;
+      disko.btrfsImpermanence.device = "/dev/sda";
 
       zramSwap = {
         enable = true;
@@ -63,11 +57,18 @@
         priority = 100;
       };
 
-      disko.btrfsImpermanence.device = "/dev/sda";
+      fileSystems."/srv" = {
+        device = "/dev/disk/by-label/srv";
+        fsType = "btrfs";
+        options = ["defaults" "noatime"];
+      };
+
       sops.secrets = {
         root-password.neededForUsers = true;
         tailscale-auth-key = {};
       };
+
+      networking.useDHCP = true;
 
       services = {
         openssh.openFirewall = false;

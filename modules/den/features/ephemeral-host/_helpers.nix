@@ -138,6 +138,7 @@
       (lib.filterAttrs (_: cfg: cfg.enable))
       (lib.mapAttrsToList (_: cfg: builtins.removeAttrs cfg ["enable"]))
       (map (lib.filterAttrs (_: v: v != null)))
+
       (map (entry:
         if entry ? parent && builtins.isAttrs entry.parent
         then entry // {parent = lib.filterAttrs (_: v: v != null) entry.parent;}

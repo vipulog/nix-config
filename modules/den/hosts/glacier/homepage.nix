@@ -13,19 +13,31 @@
         sha256 = "sha256-JGYElV1X41LCjpUICOEqczC1jt222E6ehXHX/4W9NNg=";
       };
 
-      homepageSvcs = builtins.filter (s: s.homepage != null) (builtins.attrValues services);
+      homepageSvcs =
+        builtins.filter
+        (s: s.homepage != null)
+        (builtins.attrValues services);
 
-      groups = ["Your data" "Monitoring"];
+      orderedGroups = [
+        "Your data"
+        "Monitoring"
+      ];
 
-      groupOrder = lib.unique (
-        (builtins.filter (g: builtins.any (s: s.homepage.group == g) homepageSvcs) groups)
-        ++ map (s: s.homepage.group) homepageSvcs
-      );
+      # Order groups by `orderedGroups` priority first, then append any unlisted
+      # service groups in discovery order, dropping empty groups.
+      groupOrder = lib.unique (builtins.concatLists [
+        (builtins.filter
+          (g: builtins.any (s: s.homepage.group == g) homepageSvcs)
+          orderedGroups)
+
+        (map (s: s.homepage.group) homepageSvcs)
+      ]);
 
       mkGroup = groupName: {
         ${groupName} = lib.pipe homepageSvcs [
           (builtins.filter (s: s.homepage.group == groupName))
           (builtins.sort (a: b: a.homepage.order < b.homepage.order))
+
           (map (s: {
             ${s.homepage.title} = {
               inherit (s.homepage) icon description;

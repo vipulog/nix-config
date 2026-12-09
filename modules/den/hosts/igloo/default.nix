@@ -15,8 +15,8 @@
       den.aspects.igloo.snapper
       den.aspects.home-manager
       den.aspects.nur
-      den.aspects.bootvine
       den.aspects.personal.secrets
+      den.aspects.bootvine
       den.aspects.sudo
       den.aspects.sshd
       den.aspects.tailscale
@@ -38,8 +38,11 @@
         };
       };
 
-      hardware.bluetooth.enable = true;
-      networking.networkmanager.enable = true;
+      disko.btrfsImpermanence = {
+        device = "/dev/nvme0n1";
+        swap.enable = true;
+        snapshots = true;
+      };
 
       zramSwap = {
         enable = true;
@@ -48,24 +51,21 @@
         priority = 100;
       };
 
-      disko.btrfsImpermanence = {
-        device = "/dev/nvme0n1";
-        swap.enable = true;
-        snapshots = true;
-      };
-
-      services.displayManager = {
-        dux-greeter.configHome = "/home/tux";
-      };
-
       sops.secrets = {
         tux-password.neededForUsers = true;
         tailscale-auth-key = {};
       };
 
+      hardware.bluetooth.enable = true;
+      networking.networkmanager.enable = true;
+
       services.tailscale = {
         extraSetFlags = ["--operator=tux"];
         authKeyFile = config.sops.secrets.tailscale-auth-key.path;
+      };
+
+      services.displayManager = {
+        dux-greeter.configHome = "/home/tux";
       };
 
       system.stateVersion = "26.05";

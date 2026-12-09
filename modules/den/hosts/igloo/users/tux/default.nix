@@ -27,8 +27,6 @@
     };
 
     homeManager = {config, ...}: {
-      home.stateVersion = "26.05";
-
       sops = {
         secrets.github-mcp-pat.sopsFile = config.personalSecrets.sharedSopsFile;
 
@@ -57,6 +55,8 @@
           };
         };
       };
+
+      home.stateVersion = "26.05";
     };
   };
 }

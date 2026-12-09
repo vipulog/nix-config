@@ -58,7 +58,10 @@
         snapshots = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Whether to create .snapshots subvolume under persistent storage.";
+
+          description = ''
+            Whether to create .snapshots subvolume under persistent storage.
+          '';
         };
 
         imageSize = lib.mkOption {

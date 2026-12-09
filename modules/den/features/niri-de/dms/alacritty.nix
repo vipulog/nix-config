@@ -3,9 +3,11 @@
     includes = [den.aspects.alacritty];
 
     homeManager = {lib, ...}: {
-      home.activation.dmsAlacrittyConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
-        touch "$HOME/.config/alacritty/dank-theme.toml"
-      '';
+      home.activation = {
+        dmsAlacrittyConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          touch "$HOME/.config/alacritty/dank-theme.toml"
+        '';
+      };
 
       programs.alacritty = {
         settings = {

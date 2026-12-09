@@ -28,13 +28,24 @@
               path = "~/Documents";
               max_depth = 6;
               exclude_hidden = true;
-              exclude_dirs = ["node_modules" "venv" "target"];
+
+              exclude_dirs = [
+                "node_modules"
+                "venv"
+                "target"
+              ];
             }
             {
               path = "~/Projects";
               max_depth = 6;
               exclude_hidden = true;
-              exclude_dirs = ["node_modules" ".git" "target" "dist"];
+
+              exclude_dirs = [
+                "node_modules"
+                ".git"
+                "target"
+                "dist"
+              ];
             }
           ];
         };

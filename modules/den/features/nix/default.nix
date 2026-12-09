@@ -4,7 +4,11 @@
       nix.settings = {
         connect-timeout = 5;
         fallback = true;
-        experimental-features = ["nix-command" "flakes"];
+
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
 
         min-free = 128000000;
         max-free = 1000000000;

@@ -18,14 +18,6 @@
         };
       };
 
-      sops = {
-        secrets.vaultwarden-admin-token = {};
-
-        templates.vaultwarden-env.content = ''
-          ADMIN_TOKEN=${config.sops.placeholder.vaultwarden-admin-token}
-        '';
-      };
-
       services.vaultwarden = {
         enable = true;
         domain = svc.fqdn;
@@ -39,6 +31,14 @@
           ROCKET_ADDRESS = svc.host;
           ROCKET_PORT = svc.port;
         };
+      };
+
+      sops = {
+        secrets.vaultwarden-admin-token = {};
+
+        templates.vaultwarden-env.content = ''
+          ADMIN_TOKEN=${config.sops.placeholder.vaultwarden-admin-token}
+        '';
       };
 
       systemd = {
