@@ -3,6 +3,7 @@
     includes = [
       den.batteries.define-user
       (den.batteries.user-shell "zsh")
+      den.aspects.personal.nix-templates
       den.aspects.zsh
       den.aspects.atuin
       den.aspects.direnv
@@ -22,7 +23,6 @@
       den.aspects.codex
       den.aspects.opencode
       den.aspects.ssh
-      den.aspects.my-templates
     ];
 
     homeManager = {

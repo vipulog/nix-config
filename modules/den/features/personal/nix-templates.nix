@@ -13,7 +13,7 @@
     };
   };
 
-  den.aspects.my-templates = let
+  den.aspects.personal.nix-templates = let
     sharedModule = {
       nix.registry.my-templates.flake = inputs.my-templates;
     };
