@@ -42,6 +42,8 @@
     includes = with den.aspects.niri-de.dms; [
       greeter
       settings
+      session
+      clipboard
       dsearch
       plugins
       niri

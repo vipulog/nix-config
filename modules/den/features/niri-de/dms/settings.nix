@@ -1,6 +1,6 @@
 {
   den.aspects.niri-de.dms.settings = {
-    homeManager = {config, ...}: {
+    homeManager = {
       programs.dank-material-shell = {
         settings = builtins.fromJSON ''
           {
@@ -1102,42 +1102,6 @@
             "configVersion": 42
           }
         '';
-
-        session = {
-          wallpaperCyclingEnabled = false;
-          wallpaperCyclingRecursive = true;
-          wallpaperCyclingFolderPath = "${config.home.homeDirectory}/Pictures/Wallpapers";
-          wallpaperCyclingRandom = true;
-          wallpaperTransition = "random";
-          terminalOverride = "alacritty";
-
-          dockPins.dock = [
-            "Alacritty"
-            "firefox"
-            "thunar"
-            "net.lutris.Lutris"
-            "nvim"
-            "dev.zed.Zed"
-          ];
-
-          desktopWidgetInstancePositions = {
-            lock_date._synced = {
-              x = 0.016;
-              y = 0.028;
-            };
-          };
-
-          configVersion = 7;
-        };
-
-        clipboardSettings = {
-          maxHistory = 100;
-          maxEntrySize = 5242880;
-          autoClearDays = 0;
-          clearAtStartup = false;
-          disabled = false;
-          maxPinned = 25;
-        };
       };
     };
   };
