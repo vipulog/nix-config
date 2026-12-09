@@ -24,8 +24,20 @@
       hashedPasswordFile = config.sops.secrets.tux-password.path;
     };
 
-    homeManager = {
+    homeManager = {config, ...}: {
       home.stateVersion = "26.05";
+
+      sops = {
+        secrets.github-mcp-pat.sopsFile = config.personalSecrets.sharedSopsFile;
+
+        templates.github-mcp-env.content = ''
+          GITHUB_PERSONAL_ACCESS_TOKEN=${config.sops.placeholder.github-mcp-pat}
+        '';
+      };
+
+      mcp-servers.programs = {
+        github.envFile = config.sops.templates.github-mcp-env.path;
+      };
 
       wayland.windowManager.niri.extraConfig = ''
         output "eDP-1" {
