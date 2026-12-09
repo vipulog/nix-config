@@ -11,136 +11,121 @@
       programs.dank-material-shell.plugins = {
         dankKDEConnect = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "enableChargingAnimation": false,
-              "showDevicePlaceholder": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            enableChargingAnimation = false;
+            showDevicePlaceholder = true;
+          };
         };
 
         quickCapture = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "recordingDirectory": "~/Videos",
-              "saveFilenamePattern": "%Y-%m-%d_%H-%M-%S",
-              "postNotification": "toast",
-              "show_shortcut_hints": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            recordingDirectory = "~/Videos";
+            saveFilenamePattern = "%Y-%m-%d_%H-%M-%S";
+            postNotification = "toast";
+            show_shortcut_hints = true;
+          };
         };
 
         recentFiles = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "rf",
-              "noTrigger": false,
-              "settingsVersion": 1
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            trigger = "rf";
+            noTrigger = false;
+            settingsVersion = 1;
+          };
         };
 
         calculator = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "="
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            trigger = "=";
+          };
         };
 
         dankNotepadModule = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+          };
         };
 
         dankActions = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+          };
         };
 
         nixPackageRunner = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "nix",
-              "runInTerminal": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            trigger = "nix";
+            runInTerminal = true;
+          };
         };
 
         emojiLauncher = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "emo",
-              "pasteOnSelect": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            trigger = "emo";
+            pasteOnSelect = true;
+          };
         };
 
         dankGifSearch = {
           enable = true;
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "gif",
-              "pasteUrlOnly": true
-            }
-          '';
+
+          settings = {
+            enabled = true;
+            trigger = "gif";
+            pasteUrlOnly = true;
+          };
         };
 
         dankStickerSearch = {
           enable = true;
 
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "trigger": "sti",
-              "pasteUrlOnly": true
-            }
-          '';
+          settings = {
+            enabled = true;
+            trigger = "sti";
+            pasteUrlOnly = true;
+          };
         };
 
         wallpaperBing = {
           enable = true;
 
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "notifications": false
-            }
-          '';
+          settings = {
+            enabled = true;
+            notifications = false;
+          };
         };
 
         bongoCat = {
           enable = true;
 
-          settings = builtins.fromJSON ''
-            {
-              "enabled": true,
-              "catSkin": "pixel",
-              "catSizePercent": 90,
-              "pixelSkinColor": "pink",
-              "mouseEnabled": true
-            }
-          '';
+          settings = {
+            enabled = true;
+            catSkin = "pixel";
+            catSizePercent = 90;
+            pixelSkinColor = "pink";
+            mouseEnabled = true;
+          };
         };
       };
     };
