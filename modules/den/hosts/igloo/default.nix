@@ -14,7 +14,7 @@
       den.aspects.home-manager
       den.aspects.nur
       den.aspects.bootvine
-      den.aspects.my-secrets
+      den.aspects.personal.secrets
       den.aspects.sudo
       den.aspects.sshd
       den.aspects.tailscale

@@ -12,7 +12,7 @@
       den.aspects.glacier.hardware
       den.aspects.ephemeral-host
       den.aspects.disko.btrfs-impermanence
-      den.aspects.my-secrets
+      den.aspects.personal.secrets
       den.aspects.sshd
       den.aspects.tailscale
       den.aspects.glacier.services
