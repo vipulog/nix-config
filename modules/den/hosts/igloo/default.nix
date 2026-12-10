@@ -22,7 +22,7 @@
       den.aspects.podman
       den.aspects.waydroid
       den.aspects.kdeconnect
-      den.aspects.lutris
+      den.aspects.gaming
       den.aspects.neovim
     ];
 
