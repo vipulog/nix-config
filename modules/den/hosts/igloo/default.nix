@@ -1,5 +1,7 @@
 {den, ...}: {
   den.hosts.x86_64-linux.igloo = {
+    channel = "unstable";
+
     users.tux = {
       classes = ["homeManager"];
     };
