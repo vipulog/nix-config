@@ -64,5 +64,11 @@
         ])
       ];
     };
+
+    persist-host = {
+      directories = {
+        "/var/lib/syncthing".enable = false;
+      };
+    };
   };
 }

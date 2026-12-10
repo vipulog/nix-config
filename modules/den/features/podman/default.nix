@@ -23,6 +23,12 @@
       home.packages = mkCommonPkgs pkgs;
     };
 
+    persist-host = {
+      directories = {
+        "/var/lib/containers".enable = true;
+      };
+    };
+
     persist-user = {
       directories = {
         ".local/share/containers".enable = true;

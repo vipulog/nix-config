@@ -70,6 +70,35 @@
       home.packages = mkCommonPkgs pkgs;
     };
 
+    persist-host = {
+      config,
+      lib,
+      ...
+    }: {
+      directories = lib.mkMerge [
+        (lib.optionalAttrs config.services.upower.enable {
+          "/var/lib/upower".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.accounts-daemon.enable {
+          "/var/lib/AccountsService".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.power-profiles-daemon.enable {
+          "/var/lib/power-profiles-daemon".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.geoclue2.enable {
+          "/var/lib/geoclue" = {
+            enable = true;
+            user = "geoclue";
+            group = "geoclue";
+            mode = "0755";
+          };
+        })
+      ];
+    };
+
     persist-user = {
       directories = {
         ".config/dms".enable = true;

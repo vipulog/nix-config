@@ -147,6 +147,8 @@
               enable = true;
               inInitrd = true;
             };
+
+            "/var/lib/systemd/timers".enable = true;
           };
 
           files = {

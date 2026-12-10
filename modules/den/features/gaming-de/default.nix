@@ -42,9 +42,45 @@
     };
 
     persist-host = {
-      directories = {
-        "/var/lib/sddm".enable = true;
-      };
+      config,
+      lib,
+      ...
+    }: {
+      directories = lib.mkMerge [
+        {
+          "/var/lib/sddm".enable = true;
+        }
+
+        (lib.optionalAttrs config.services.upower.enable {
+          "/var/lib/upower".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.accounts-daemon.enable {
+          "/var/lib/AccountsService".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.power-profiles-daemon.enable {
+          "/var/lib/power-profiles-daemon".enable = true;
+        })
+
+        (lib.optionalAttrs config.services.geoclue2.enable {
+          "/var/lib/geoclue" = {
+            enable = true;
+            user = "geoclue";
+            group = "geoclue";
+            mode = "0755";
+          };
+        })
+
+        (lib.optionalAttrs config.services.fwupd.enable {
+          "/var/lib/fwupd" = {
+            enable = true;
+            user = "fwupd-refresh";
+            group = "fwupd-refresh";
+            mode = "0755";
+          };
+        })
+      ];
     };
 
     persist-user = {
