@@ -55,14 +55,7 @@
       };
 
       services.displayManager = {
-        autoLogin = {
-          enable = true;
-          user = "tux";
-        };
-
-        dux-greeter = {
-          configHome = "/home/tux";
-        };
+        dux-greeter.configHome = "/home/tux";
       };
 
       sops.secrets = {
