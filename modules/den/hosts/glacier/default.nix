@@ -13,6 +13,9 @@
       den.aspects.ephemeral-host
       den.aspects.disko.btrfs-impermanence
       den.aspects.personal.secrets
+      den.aspects.personal.data
+      den.aspects.personal.data.sync
+      den.aspects.personal.data.backup
       den.aspects.sshd
       den.aspects.tailscale
       den.aspects.glacier.services
@@ -20,7 +23,6 @@
       den.aspects.glacier.reverse-proxy
       den.aspects.glacier.homepage
       den.aspects.glacier.syncthing
-      den.aspects.glacier.restic
       den.aspects.glacier.vaultwarden
       den.aspects.glacier.immich
       den.aspects.glacier.paperless
@@ -82,6 +84,11 @@
         openssh.authorizedKeys.keyFiles = [
           ../igloo/users/tux/res/id_tux_igloo.pub
         ];
+      };
+
+      personalData = {
+        rootDir = "/srv/syncthing";
+        persist = false;
       };
 
       system.stateVersion = "26.05";
