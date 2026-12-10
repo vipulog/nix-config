@@ -5,25 +5,8 @@
     };
 
     nixos = {
-      lib,
-      config,
-      options,
-      ...
-    }: {
-      config = lib.mkMerge [
-        {
-          services.tailscale.extraSetFlags = ["--ssh"];
-          networking.firewall.trustedInterfaces = ["tailscale0"];
-        }
-
-        (lib.optionalAttrs (options ? sops) {
-          sops.secrets.tailscale-auth-key = {};
-
-          services.tailscale = {
-            authKeyFile = config.sops.secrets.tailscale-auth-key.path;
-          };
-        })
-      ];
+      services.tailscale.extraSetFlags = ["--ssh"];
+      networking.firewall.trustedInterfaces = ["tailscale0"];
     };
 
     homeManager = {pkgs, ...}: {

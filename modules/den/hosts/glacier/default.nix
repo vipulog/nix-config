@@ -62,11 +62,18 @@
       };
 
       disko.btrfsImpermanence.device = "/dev/sda";
-      sops.secrets.root-password.neededForUsers = true;
+      sops.secrets = {
+        root-password.neededForUsers = true;
+        tailscale-auth-key = {};
+      };
 
       services = {
         openssh.openFirewall = false;
-        tailscale.extraSetFlags = ["--operator=root"];
+
+        tailscale = {
+          extraSetFlags = ["--operator=root"];
+          authKeyFile = config.sops.secrets.tailscale-auth-key.path;
+        };
       };
 
       users.users.root = {

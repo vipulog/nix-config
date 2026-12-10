@@ -26,7 +26,7 @@
       den.aspects.neovim
     ];
 
-    nixos = {
+    nixos = {config, ...}: {
       boot.loader = {
         efi.canTouchEfiVariables = true;
 
@@ -63,8 +63,15 @@
         };
       };
 
-      sops.secrets.tux-password.neededForUsers = true;
-      services.tailscale.extraSetFlags = ["--operator=tux"];
+      sops.secrets = {
+        tux-password.neededForUsers = true;
+        tailscale-auth-key = {};
+      };
+
+      services.tailscale = {
+        extraSetFlags = ["--operator=tux"];
+        authKeyFile = config.sops.secrets.tailscale-auth-key.path;
+      };
 
       system.stateVersion = "26.05";
     };
