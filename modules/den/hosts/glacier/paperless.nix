@@ -69,6 +69,7 @@
           "bind"
           "nofail"
           "x-systemd.after=systemd-tmpfiles-setup.service"
+          "x-systemd.before=paperless-scheduler.service"
         ];
       };
 
