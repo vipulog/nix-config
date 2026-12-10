@@ -1,6 +1,9 @@
 {den, ...}: {
   den.aspects.gaming-de = {
-    includes = [den.aspects.steam];
+    includes = [
+      den.aspects.gaming
+      den.aspects.steam
+    ];
 
     nixos = {pkgs, ...}: {
       services = {
