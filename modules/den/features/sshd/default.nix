@@ -66,6 +66,7 @@
       files = {
         "${mkHostIdFilePath {hostname = host.name;}}" = {
           enable = true;
+          inInitrd = true;
           how = "symlink";
           configureParent = true;
           mode = "0600";
