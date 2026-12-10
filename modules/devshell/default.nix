@@ -3,6 +3,35 @@
   inputs,
   ...
 }: {
+  readme.sections.development = {
+    order = 300;
+    title = "Development & Workflow";
+
+    sections.commands = {
+      order = 200;
+      title = "Commands";
+
+      text = ''
+        Inside the devshell (`nix develop`), `den.lib.nh.denShell` exposes
+        per-target `nh` wrapper commands (`<target> test --ask`,
+        `<target> switch --ask`), along with `fmt` and git hooks.
+
+        ```sh
+        # Enter devshell
+        nix develop
+
+        # Regenerate flake.nix and README.md
+        nix run .#write-flake
+        nix run .#write-files
+
+        # Format and run checks
+        nix fmt
+        nix flake check
+        ```
+      '';
+    };
+  };
+
   imports = [inputs.devshell.flakeModule];
 
   flake-file.inputs = {

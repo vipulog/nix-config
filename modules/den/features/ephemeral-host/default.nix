@@ -4,6 +4,32 @@
   inputs,
   ...
 }: {
+  readme.sections.den.sections.ephemeral-host = {
+    order = 400;
+    title = "Ephemeral Persistence (`persist-host` & `persist-user`)";
+
+    text = ''
+      [`modules/den/features/ephemeral-host/`](modules/den/features/ephemeral-host/)
+      defines two custom Den classes — `persist-host` and `persist-user` —
+      backed by `inputs.preservation` (`preservation.preserveAt.<persistMp>`):
+
+      - **`den.policies.persist-host`** (wired in
+        [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
+        `persist-host` definitions into `host.class` at
+        `ephemeralHost.persistHost`.
+      - **`den.policies.persist-user`** (wired in
+        [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
+        only for hosted users (`host ? class && home == null`) and routes
+        `persist-user` definitions into `host.class` (`receiver = host`) at
+        `ephemeralHost.persistUser.<user>`. Standalone `den.homes` skip this
+        policy.
+      - **Non-ephemeral guard**: both policies guard with
+        `options ? ephemeralHost`, so features can declare `persist-host` and
+        `persist-user` entries unconditionally without breaking non-ephemeral
+        hosts.
+    '';
+  };
+
   flake-file.inputs = {
     preservation.url = "github:nix-community/preservation";
   };

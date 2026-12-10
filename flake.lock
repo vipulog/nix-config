@@ -214,6 +214,22 @@
         "type": "github"
       }
     },
+    "files": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796755806,
+        "narHash": "sha256-a3eqnutWt2cT6Zw9jym24zWCvL2ejDWBwan2q85XETw=",
+        "owner": "mightyiam",
+        "repo": "files",
+        "rev": "092b78ee4d9f2b40f21298f7e488fa69af3b439d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mightyiam",
+        "repo": "files",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -892,6 +908,7 @@
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
         "dsearch": "dsearch",
+        "files": "files",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_2",
         "git-hooks-nix": "git-hooks-nix",

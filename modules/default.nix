@@ -1,4 +1,55 @@
 {inputs, ...}: {
+  readme = {
+    title = "nix-config";
+
+    text = ''
+      Personal NixOS, nix-darwin, and Home Manager configuration built as a
+      dendritic flake using [`flake-parts`](https://flake.parts/),
+      [`import-tree`](https://github.com/vic/import-tree),
+      [`flake-file`](https://github.com/vic/flake-file), and
+      [`den`](https://den.denful.dev/).
+    '';
+
+    sections.structure = {
+      order = 100;
+      title = "Repository Structure";
+
+      text = ''
+        `import-tree` auto-imports every `.nix` file under [`modules/`](modules/)
+        unless a path segment starts with `_` (opting non-`flake-parts` Nix files
+        out of auto-import so they are only loaded when explicitly imported).
+        Non-`.nix` files (such as `res/` assets) are ignored by `import-tree`.
+
+        Each module declares its own `flake-file.inputs` locally rather than
+        editing [`flake.nix`](flake.nix) directly, and contributes its own
+        section or subsection to `readme` (rendered by
+        [`modules/files/default.nix`](modules/files/default.nix)).
+
+        - [`modules/default.nix`](modules/default.nix) — root `flake-parts` wiring
+          (`flake-file`, `den`) and core inputs
+        - [`modules/lib.nix`](modules/lib.nix) — declares `flake.lib` for pure
+          shared data across modules
+        - [`modules/den/`](modules/den/) — Den entity schemas, hosts, users,
+          homes, and aspects:
+          - `default.nix` — global `den.default.includes` shared across entities
+          - `hosts/` — host schema extensions (`default.nix`, `channel.nix`) and
+            per-host definitions (`<host>/`), including `<host>/users/default.nix`
+            (`provides.to-users`) and `<host>/users/<user>/` (`"<user>@<host>"`)
+          - `users/` — user schema extensions (`default.nix`) and shared user
+            aspects (`<user>/`)
+          - `homes/` — standalone Home Manager schema (`default.nix`) and target
+            declarations (`<user>/`)
+          - `features/` — reusable cross-class Den aspects
+        - [`modules/checks/`](modules/checks/),
+          [`modules/devshell/`](modules/devshell/),
+          [`modules/files/`](modules/files/),
+          [`modules/pre-commit/`](modules/pre-commit/),
+          [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell,
+          generated repo files, git hooks, and formatting
+      '';
+    };
+  };
+
   imports = [
     inputs.flake-file.flakeModules.dendritic
     inputs.den.flakeModules.dendritic

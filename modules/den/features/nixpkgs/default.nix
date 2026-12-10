@@ -3,6 +3,32 @@
   inputs,
   ...
 }: {
+  readme.sections.den.sections.nixpkgs-overlays = {
+    order = 500;
+    title = "Overlay Collection & Pipes (`nixpkgs-overlays`)";
+
+    text = ''
+      [`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) declares
+      `den.quirks.nixpkgs-overlays` so any aspect can emit overlay lists under
+      `nixpkgs-overlays` (for example `pkgs.stable` / `pkgs.unstable` from
+      `nixpkgs`, or `inputs.nur.overlays.default` from `nur`).
+
+      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
+        `os`, and on `homeManager` whenever
+        `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
+        homes and any host that disables `useGlobalPkgs`).
+      - **`den.policies.hm-overlays-to-host`** (wired in
+        [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
+        hosted Home Manager users (`host ? class && home == null` and
+        `"homeManager"` in `user.classes`) and exposes their `nixpkgs-overlays`
+        up to the host via `policy.pipe.expose`.
+
+      This keeps overlays declared in user or feature aspects working even when
+      a host uses `home-manager.useGlobalPkgs = true` (the default in
+      `den.aspects.home-manager`) and Home Manager ignores `nixpkgs.overlays`.
+    '';
+  };
+
   den = {
     quirks.nixpkgs-overlays = {
       description = "nixpkgs overlays collected from aspects.";

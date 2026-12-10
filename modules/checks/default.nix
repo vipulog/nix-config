@@ -3,6 +3,18 @@
   self,
   ...
 }: {
+  readme.sections.development.sections.checks = {
+    order = 100;
+    title = "Checks";
+
+    text = ''
+      [`modules/checks/`](modules/checks/) defines `checks.<system>.eval-targets`,
+      which forces Nix evaluation (`drvPath` with discarded string context) of
+      every platform-matching `nixosConfigurations`, `darwinConfigurations`, and
+      `homeConfigurations` target without building them.
+    '';
+  };
+
   perSystem = {pkgs, ...}: let
     inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 

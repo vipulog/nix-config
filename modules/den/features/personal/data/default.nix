@@ -1,4 +1,29 @@
 {
+  readme.sections.den.sections.personal-data = {
+    order = 700;
+    title = "Personal Data Catalog";
+
+    text = ''
+      [`modules/den/features/personal/data/`](modules/den/features/personal/data/)
+      centralizes directory definitions (`personalData.datasets`) and shared
+      ignore vocabularies (`personalData.excludeGroups`) once across `os` and
+      `homeManager`, so storage, persistence, sync, and backup derive from a
+      single source of truth:
+
+      - **Root & ownership**: `personalData.rootDir` defaults to
+        `home.homeDirectory` on Home Manager and is set explicitly on hosts;
+        NixOS hosts automatically create each dataset's declared `posixGroup`.
+      - **Automatic persistence**: each scope's `personalData` drives its own
+        persistence when `persist = true` — `os` emits to `persist-host` (when
+        `rootDir` is set), and hosted `homeManager` emits home-relative paths to
+        `persist-user` (when `rootDir` is at or inside `home.homeDirectory`).
+      - **Sync & backup**: `personal.data.sync` compiles Syncthing hub/peer
+        topologies and `.stignore` patterns from `personalData`, while
+        `personal.data.backup` compiles Restic backup paths and exclusion rules
+        from the same datasets and `excludeGroups`.
+    '';
+  };
+
   den.aspects.personal.data = let
     sharedModule = {
       config,
