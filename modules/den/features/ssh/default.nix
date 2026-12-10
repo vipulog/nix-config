@@ -17,38 +17,26 @@
     homeManager = {
       user,
       host ? null,
-      lib,
-      config,
-      options,
       ...
     }: let
       userIdFilePath = mkUserIdFilePath {
         username = user.name;
         hostname = host.name or null;
       };
-    in
-      lib.mkMerge [
-        {
-          programs.ssh = {
-            enable = true;
-            enableDefaultConfig = false;
+    in {
+      programs.ssh = {
+        enable = true;
+        enableDefaultConfig = false;
 
-            settings."*" = {
-              IdentityFile = "~/${userIdFilePath}";
+        settings."*" = {
+          IdentityFile = "~/${userIdFilePath}";
 
-              IdentitiesOnly = "yes";
-              AddKeysToAgent = "yes";
-              ForwardAgent = "yes";
-            };
-          };
-        }
-
-        (lib.optionalAttrs (options ? sops) {
-          sops.age.sshKeyPaths = [
-            "${config.home.homeDirectory}/${userIdFilePath}"
-          ];
-        })
-      ];
+          IdentitiesOnly = "yes";
+          AddKeysToAgent = "yes";
+          ForwardAgent = "yes";
+        };
+      };
+    };
 
     persist-user = {
       user,
