@@ -1,7 +1,18 @@
 {
   den.aspects.glacier.immich = {
-    nixos = {config, ...}: let
+    nixos = {
+      config,
+      lib,
+      ...
+    }: let
       svc = config.glacier.services.immich;
+      pd = config.personalData;
+
+      mediaGroups = lib.pipe ["dcim" "pictures" "videos"] [
+        (map (k: pd.datasets.${k}.posixGroup))
+        (lib.filter (g: g != null))
+        lib.unique
+      ];
     in {
       glacier.services.immich = {
         subdomain = "photos";
@@ -33,10 +44,12 @@
         };
       };
 
-      users.users.immich.extraGroups = [
-        "synced"
-        "synced-media"
-      ];
+      users.users = {
+        immich.extraGroups = builtins.concatLists [
+          ["synced"]
+          mediaGroups
+        ];
+      };
 
       systemd.tmpfiles.rules = [
         "d /srv/immich 0700 immich immich -"

@@ -6,6 +6,7 @@
       ...
     }: let
       svc = config.glacier.services.paperless;
+      docs = config.personalData.datasets.documents;
     in {
       glacier.services.paperless = {
         subdomain = "docs";
@@ -42,10 +43,12 @@
         };
       };
 
-      users.users.paperless.extraGroups = [
-        "synced"
-        "synced-docs"
-      ];
+      users.users = {
+        paperless.extraGroups = [
+          "synced"
+          docs.posixGroup
+        ];
+      };
 
       systemd.services = {
         paperless-task-queue.serviceConfig = {
@@ -59,7 +62,7 @@
       };
 
       fileSystems."/srv/paperless/media/documents/archive" = {
-        device = "/srv/syncthing/Documents/Paperless";
+        device = "${docs.path}/Paperless";
         fsType = "none";
 
         options = [
@@ -75,8 +78,7 @@
         "d /srv/paperless/media/documents 0700 paperless paperless -"
         "d /srv/paperless/media/documents/originals 0700 paperless paperless -"
         "d /srv/paperless/media/documents/thumbnails 0700 paperless paperless -"
-        "d /srv/paperless/media/documents/archive 0700 paperless paperless -"
-        "d /srv/syncthing/Documents/Paperless 2770 syncthing synced-docs -"
+        "d ${docs.path}/Paperless 2770 paperless ${docs.posixGroup} -"
       ];
     };
 
