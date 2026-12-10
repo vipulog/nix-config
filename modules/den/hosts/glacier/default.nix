@@ -52,10 +52,7 @@
         options = ["defaults" "noatime"];
       };
 
-      networking = {
-        useDHCP = true;
-        firewall.trustedInterfaces = ["tailscale0"];
-      };
+      networking.useDHCP = true;
 
       zramSwap = {
         enable = true;

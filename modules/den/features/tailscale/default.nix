@@ -12,9 +12,8 @@
     }: {
       config = lib.mkMerge [
         {
-          services.tailscale = {
-            extraSetFlags = ["--ssh"];
-          };
+          services.tailscale.extraSetFlags = ["--ssh"];
+          networking.firewall.trustedInterfaces = ["tailscale0"];
         }
 
         (lib.optionalAttrs (options ? sops) {
