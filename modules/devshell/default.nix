@@ -14,7 +14,7 @@
       text = ''
         Inside the devshell (`nix develop`), `den.lib.nh.denShell` exposes
         per-target `nh` wrapper commands (`<target> test --ask`,
-        `<target> switch --ask`), along with `fmt` and git hooks.
+        `<target> switch --ask`), along with formatters and git hooks.
 
         ```sh
         # Enter devshell
@@ -53,14 +53,6 @@
         config.pre-commit.devShell
         config.treefmt.build.devShell
         denShell
-      ];
-
-      commands = [
-        {
-          name = "fmt";
-          help = "formats the code";
-          command = "nix fmt $@";
-        }
       ];
 
       devshell.startup = {
