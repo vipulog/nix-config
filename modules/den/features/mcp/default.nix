@@ -1,4 +1,8 @@
-{inputs, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   flake-file.inputs = {
     mcp-servers-nix = {
       url = "github:natsukium/mcp-servers-nix";
@@ -7,6 +11,8 @@
   };
 
   den.aspects.mcp = {
+    includes = [(den.batteries.unfree ["google-chrome"])];
+
     os = {
       pkgs,
       inputs',

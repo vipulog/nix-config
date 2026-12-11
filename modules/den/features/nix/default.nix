@@ -96,7 +96,12 @@
         gc = {
           automatic = true;
           options = "--delete-older-than 14d";
-          dates = ["Sat 03:00"];
+
+          dates =
+            if pkgs.stdenv.hostPlatform.isDarwin
+            then "weekly"
+            else ["Sat 03:00"];
+
           persistent = true;
           randomizedDelaySec = "1h";
         };

@@ -9,9 +9,16 @@
       networking.firewall.trustedInterfaces = ["tailscale0"];
     };
 
-    homeManager = {pkgs, ...}: {
+    homeManager = {
+      lib,
+      pkgs,
+      ...
+    }: {
       home.packages = [pkgs.tailscale];
-      services.trayscale.enable = true;
+      services.trayscale.enable =
+        lib.mkIf
+        pkgs.stdenv.hostPlatform.isLinux
+        true;
     };
 
     persist-host = {
