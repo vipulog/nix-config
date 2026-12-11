@@ -17,7 +17,6 @@
       den.aspects.kdeconnect
       den.aspects.gaming
       den.aspects.lutris
-      den.aspects.sable
       den.aspects.vesktop
       den.aspects.oxidezap
     ];
