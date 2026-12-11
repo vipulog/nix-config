@@ -139,6 +139,27 @@ This keeps overlays declared in user or feature aspects working even when
 a host uses `home-manager.useGlobalPkgs = true` (the default in
 `den.aspects.home-manager`) and Home Manager ignores `nixpkgs.overlays`.
 
+### Substituter Collection & Pipes (`nix-substituters`)
+
+[`modules/den/features/nix/`](modules/den/features/nix/) declares
+`den.quirks.nix-substituters` so any aspect can emit
+`{ substituter, key ? null }` entries under `nix-substituters` (for
+example `nix-community.cachix.org`, `nvf.cachix.org`, or
+`redirector.cachix.org`).
+
+- **`den.aspects.nix`** applies deduplicated `extra-substituters` and
+  `extra-trusted-public-keys` on `os`, and applies `nix.settings` on
+  `homeManager` only for standalone homes (`osConfig == null`).
+- **`den.policies.user-substituters-to-host`** (wired in
+  [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
+  hosted users (`host ? class && home == null`) and exposes their
+  `nix-substituters` up to the host via `policy.pipe.expose`.
+
+This prevents duplicate `extra-substituters` across `/etc/nix/nix.conf`
+and `~/.config/nix/nix.conf`, ensures user-scoped caches reach the host
+daemon across the strict user-to-host boundary, and keeps standalone
+Home Manager targets configured.
+
 ### Secrets & SSH Age Keys
 
 - [`modules/den/features/sops/`](modules/den/features/sops/) wires

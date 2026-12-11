@@ -12,16 +12,6 @@
 
   den.aspects.neovim = let
     sharedModule = {pkgs, ...}: {
-      nix.settings = {
-        extra-substituters = [
-          "https://nvf.cachix.org"
-        ];
-
-        extra-trusted-public-keys = [
-          "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI="
-        ];
-      };
-
       programs.nvf = {
         enable = true;
 
@@ -213,6 +203,13 @@
       };
     };
   in {
+    nix-substituters = _: [
+      {
+        substituter = "https://nvf.cachix.org";
+        key = "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI=";
+      }
+    ];
+
     os = {
       imports = [sharedModule];
 
