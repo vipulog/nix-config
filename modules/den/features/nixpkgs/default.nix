@@ -10,12 +10,13 @@
 
     text = ''
       [`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) declares
-      `den.quirks.nixpkgs-overlays` so any aspect can emit overlay lists under
-      `nixpkgs-overlays` (for example `pkgs.stable` / `pkgs.unstable` from
-      `nixpkgs`, or `inputs.nur.overlays.default` from `nur`).
+      `den.quirks.nixpkgs-overlays` so any aspect can emit `{ name, overlay }`
+      entries (or overlay functions) under `nixpkgs-overlays` (for example
+      `pkgs.stable` / `pkgs.unstable` from `nixpkgs`, or
+      `inputs.nur.overlays.default` from `nur`).
 
-      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
-        `os`, and on `homeManager` whenever
+      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` (by
+        `name` for named entries) on `os`, and on `homeManager` whenever
         `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
         homes and any host that disables `useGlobalPkgs`).
       - **`den.policies.hm-overlays-to-host`** (wired in
@@ -57,15 +58,35 @@
 
       unstableConfig = sharedConfig;
       stableConfig = sharedConfig // {rewriteURL = url: url;};
+
+      dedupOverlays = entries: let
+        isNamed = item:
+          builtins.isAttrs item && item ? name && item ? overlay;
+
+        step = acc: item:
+          if !(isNamed item)
+          then acc // {overlays = acc.overlays ++ [item];}
+          else if acc.seen ? ${item.name}
+          then acc
+          else {
+            seen = acc.seen // {${item.name} = true;};
+            overlays = acc.overlays ++ [item.overlay];
+          };
+
+        collect = builtins.foldl' step {
+          seen = {};
+          overlays = [];
+        };
+      in
+        lib.pipe entries [
+          collect
+          (acc: acc.overlays)
+        ];
     in {
-      os = {
-        lib,
-        nixpkgs-overlays,
-        ...
-      }: {
+      os = {nixpkgs-overlays, ...}: {
         nixpkgs = {
           config = sharedConfig;
-          overlays = lib.unique nixpkgs-overlays;
+          overlays = dedupOverlays nixpkgs-overlays;
         };
       };
 
@@ -80,25 +101,31 @@
         config = lib.mkIf (!useHostPkgs) {
           nixpkgs = {
             config = sharedConfig;
-            overlays = lib.unique nixpkgs-overlays;
+            overlays = dedupOverlays nixpkgs-overlays;
           };
         };
       };
 
       nixpkgs-overlays = _: [
-        (final: _prev: {
-          stable = import inputs.nixpkgs-stable {
-            inherit (final.stdenv.hostPlatform) system;
-            config = stableConfig;
+        {
+          name = "stable";
+          overlay = final: _prev: {
+            stable = import inputs.nixpkgs-stable {
+              inherit (final.stdenv.hostPlatform) system;
+              config = stableConfig;
+            };
           };
-        })
+        }
 
-        (final: _prev: {
-          unstable = import inputs.nixpkgs {
-            inherit (final.stdenv.hostPlatform) system;
-            config = unstableConfig;
+        {
+          name = "unstable";
+          overlay = final: _prev: {
+            unstable = import inputs.nixpkgs {
+              inherit (final.stdenv.hostPlatform) system;
+              config = unstableConfig;
+            };
           };
-        })
+        }
       ];
     };
   };

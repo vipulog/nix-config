@@ -121,12 +121,13 @@ backed by `inputs.preservation` (`preservation.preserveAt.<persistMp>`):
 ### Overlay Collection & Pipes (`nixpkgs-overlays`)
 
 [`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) declares
-`den.quirks.nixpkgs-overlays` so any aspect can emit overlay lists under
-`nixpkgs-overlays` (for example `pkgs.stable` / `pkgs.unstable` from
-`nixpkgs`, or `inputs.nur.overlays.default` from `nur`).
+`den.quirks.nixpkgs-overlays` so any aspect can emit `{ name, overlay }`
+entries (or overlay functions) under `nixpkgs-overlays` (for example
+`pkgs.stable` / `pkgs.unstable` from `nixpkgs`, or
+`inputs.nur.overlays.default` from `nur`).
 
-- **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
-  `os`, and on `homeManager` whenever
+- **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` (by
+  `name` for named entries) on `os`, and on `homeManager` whenever
   `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
   homes and any host that disables `useGlobalPkgs`).
 - **`den.policies.hm-overlays-to-host`** (wired in

@@ -11,7 +11,10 @@
 
   den.aspects.nur = {
     nixpkgs-overlays = _: [
-      inputs.nur.overlays.default
+      {
+        name = "nur";
+        overlay = inputs.nur.overlays.default;
+      }
     ];
   };
 }
