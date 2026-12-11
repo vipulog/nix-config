@@ -1,6 +1,7 @@
 {
   den,
   inputs,
+  lib,
   ...
 }: {
   readme.sections.den.sections.nixpkgs-overlays = {
@@ -38,7 +39,6 @@
       host ? null,
       home ? null,
       user,
-      lib,
       ...
     }: let
       isHostUser = host ? class && home == null;
