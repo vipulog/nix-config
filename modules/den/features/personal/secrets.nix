@@ -21,6 +21,17 @@
         `<user>_<host>.yaml` for hosted Home Manager users, or `<user>.yaml`
         for standalone homes — and exposes `personalSecrets.sharedSopsFile`
         (`shared.yaml`).
+      - **Prerequisites (`my-secrets` & SSH keys)**: hosts and users that
+        include `den.aspects.personal.secrets` (such as `igloo`, `tux@igloo`,
+        and `glacier`; omitted by `frost` and standalone `den.homes.tux`)
+        require the external `inputs.my-secrets` flake
+        (`github:vipulog/nix-secrets/main`) to provide the corresponding
+        `secrets/sops/*.yaml` files encrypted for the target's age recipient.
+        At activation time, `sops-nix` expects the matching SSH ed25519 private
+        key to already be present at the discovered path (`/etc/ssh/host_<host>`
+        from `den.aspects.sshd` on hosts, or `~/.ssh/id_<user>_<host>` /
+        `~/.ssh/id_<user>` from `den.aspects.ssh` on Home Manager) and enrolled
+        as an age recipient in `my-secrets`.
     '';
   };
 

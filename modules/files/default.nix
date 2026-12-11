@@ -38,6 +38,7 @@
         "nix-substituters"
         "secrets"
         "personal-data"
+        "recipes"
       ];
     }
     {

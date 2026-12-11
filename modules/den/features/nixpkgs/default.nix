@@ -14,10 +14,14 @@
       `pkgs.stable` / `pkgs.unstable` from `nixpkgs`, or
       `inputs.nur.overlays.default` from `nur`).
 
-      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` (by
-        `name` for named entries) on `os`, and on `homeManager` whenever
+      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
+        `os`, and on `homeManager` whenever
         `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
-        homes and any host that disables `useGlobalPkgs`).
+        homes and any host that disables `useGlobalPkgs`). Named
+        `{ name, overlay }` entries deduplicate by `name` with **first-wins**
+        semantics (later entries with the same `name` are silently ignored),
+        while bare overlay functions are always appended in order without
+        deduplication.
       - **`den.policies.user-overlays-to-host`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
         hosted users (`host ? class && home == null`) and exposes their

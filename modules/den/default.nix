@@ -58,6 +58,71 @@
             `includes` rather than per-feature `enable` flags.
         '';
       };
+
+      recipes = {
+        title = "Adding a Host, User, or Feature";
+
+        text = ''
+          Stage new `.nix` files with `git add` before running Nix commands so
+          flake evaluation includes them.
+
+          - **Add a host**:
+            1. Create `modules/den/hosts/<host>/default.nix` declaring
+               `den.hosts.<system>.<host>` (setting `channel` to `"unstable"` or
+               `"stable"` and `users.<user>.classes`) and `den.aspects.<host>`
+               (`includes` and `system.stateVersion`).
+            2. Create `modules/den/hosts/<host>/hardware.nix` defining
+               `den.aspects.<host>.hardware` (`nixos` or `darwin`).
+            3. Optionally add `modules/den/hosts/<host>/users/default.nix`
+               (`den.aspects.<host>.provides.to-users`) and
+               `modules/den/hosts/<host>/users/<user>/default.nix`
+               (`den.aspects."<user>@<host>"` with `den.batteries.primary-user`
+               and `home.stateVersion`).
+            4. If the host includes `den.aspects.personal.secrets`, add
+               `<host>.yaml` (and `<user>_<host>.yaml` if applicable) to
+               `inputs.my-secrets/secrets/sops/` and enroll its SSH host key. If
+               it includes `den.aspects.personal.data.sync`, register the host
+               in `personalSync.devices` in
+               [`modules/den/features/personal/data/sync/default.nix`](modules/den/features/personal/data/sync/default.nix).
+            5. Stage new files and run `nix flake check`.
+          - **Add a user or standalone home**:
+            1. Create `modules/den/users/<user>/default.nix` defining
+               `den.aspects.<user>` with `den.batteries.define-user`,
+               `(den.batteries.user-shell "<shell>")`, shared feature
+               `includes`, and `homeManager` settings.
+            2. Attach `<user>` under `den.hosts.<system>.<host>.users.<user>`
+               on target hosts (and optionally add
+               `modules/den/hosts/<host>/users/<user>/default.nix`).
+            3. For a standalone Home Manager target, add
+               `modules/den/homes/<user>/default.nix` declaring
+               `den.homes.<system>.<user>` (or `"<user>@<host>"`) and
+               `home.stateVersion`.
+            4. If using `den.aspects.personal.secrets`, add `<user>_<host>.yaml`
+               or `<user>.yaml` to `inputs.my-secrets/secrets/sops/` and enroll
+               the user's SSH key.
+            5. Stage new files and run `nix flake check`.
+          - **Add a feature**:
+            1. Create `modules/den/features/<feature>/default.nix` defining
+               `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
+               `homeManager`, `user`, `persist-host`, `persist-user`) and
+               quirks (`nixpkgs-overlays`, `nix-substituters`). Prefix helper
+               files or folders with `_` so `import-tree` does not auto-import
+               them as `flake-parts` modules.
+            2. If the feature needs a flake input, declare
+               `flake-file.inputs.<name>` inside the module and regenerate
+               `flake.nix` with `nix run .#write-flake`.
+            3. Add `den.aspects.<feature>` to the target host, user, or
+               `"<user>@<host>"` `includes` (note that `user-host-content`
+               blocks user-included `os`/`nixos`/`darwin` arms from reaching the
+               host).
+            4. If adding a `readme.sections` entry, register its key in
+               `readmeLayout` in
+               [`modules/files/default.nix`](modules/files/default.nix) and
+               regenerate `README.md` with `nix run .#write-files`.
+            5. Stage new files, run `nix fmt`, and verify with
+               `nix flake check`.
+        '';
+      };
     };
   };
 
