@@ -1,9 +1,11 @@
-{
+{den, ...}: {
   den.aspects.firefox = let
     sharedModule = {
       programs.firefox.enable = true;
     };
   in {
+    includes = [den.aspects.nur];
+
     nixos = {
       imports = [sharedModule];
     };
