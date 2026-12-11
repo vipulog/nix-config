@@ -74,7 +74,7 @@ across scopes.
   disabling Den's transition defaults that forward user-placed
   host-class config (`os`, `nixos`, `darwin`) to hosts. User aspects
   only reach the host through explicit policies (such as
-  `persist-user` and `hm-overlays-to-host`).
+  `persist-user` and `user-overlays-to-host`).
 - **Built-in class routing**: `os` forwards to `host.class` (`nixos`
   or `darwin`), `user` forwards to `users.users.<user>`, and
   `homeManager` forwards to `home-manager.users.<user>` when
@@ -130,11 +130,10 @@ entries (or overlay functions) under `nixpkgs-overlays` (for example
   `name` for named entries) on `os`, and on `homeManager` whenever
   `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
   homes and any host that disables `useGlobalPkgs`).
-- **`den.policies.hm-overlays-to-host`** (wired in
+- **`den.policies.user-overlays-to-host`** (wired in
   [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
-  hosted Home Manager users (`host ? class && home == null` and
-  `"homeManager"` in `user.classes`) and exposes their `nixpkgs-overlays`
-  up to the host via `policy.pipe.expose`.
+  hosted users (`host ? class && home == null`) and exposes their
+  `nixpkgs-overlays` up to the host via `policy.pipe.expose`.
 
 This keeps overlays declared in user or feature aspects working even when
 a host uses `home-manager.useGlobalPkgs = true` (the default in

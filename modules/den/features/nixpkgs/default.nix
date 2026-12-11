@@ -19,11 +19,10 @@
         `name` for named entries) on `os`, and on `homeManager` whenever
         `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
         homes and any host that disables `useGlobalPkgs`).
-      - **`den.policies.hm-overlays-to-host`** (wired in
+      - **`den.policies.user-overlays-to-host`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
-        hosted Home Manager users (`host ? class && home == null` and
-        `"homeManager"` in `user.classes`) and exposes their `nixpkgs-overlays`
-        up to the host via `policy.pipe.expose`.
+        hosted users (`host ? class && home == null`) and exposes their
+        `nixpkgs-overlays` up to the host via `policy.pipe.expose`.
 
       This keeps overlays declared in user or feature aspects working even when
       a host uses `home-manager.useGlobalPkgs = true` (the default in
@@ -36,20 +35,18 @@
       description = "nixpkgs overlays collected from aspects.";
     };
 
-    policies.hm-overlays-to-host = {
+    policies.user-overlays-to-host = {
       host ? null,
       home ? null,
-      user,
       ...
     }: let
       isHostUser = host ? class && home == null;
-      hasHm = lib.elem "homeManager" (user.classes or []);
     in
-      lib.optionals (isHostUser && hasHm) [
-        (den.lib.policy.pipe.from "nixpkgs-overlays" [
+      lib.optional isHostUser (
+        den.lib.policy.pipe.from "nixpkgs-overlays" [
           den.lib.policy.pipe.expose
-        ])
-      ];
+        ]
+      );
 
     aspects.nixpkgs = let
       sharedConfig = {
