@@ -4,11 +4,9 @@
   ...
 }: {
   readme.sections.development = {
-    order = 300;
     title = "Development & Workflow";
 
     sections.commands = {
-      order = 200;
       title = "Commands";
 
       text = ''

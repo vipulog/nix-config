@@ -5,7 +5,6 @@
   ...
 }: {
   readme.sections.den.sections.nixpkgs-overlays = {
-    order = 500;
     title = "Overlay Collection & Pipes (`nixpkgs-overlays`)";
 
     text = ''

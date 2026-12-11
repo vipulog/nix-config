@@ -5,7 +5,6 @@
   ...
 }: {
   readme.sections.den.sections.secrets = {
-    order = 600;
     title = "Secrets & SSH Age Keys";
 
     text = ''

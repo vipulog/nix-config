@@ -4,7 +4,6 @@
   ...
 }: {
   readme.sections.den.sections.nix-substituters = {
-    order = 550;
     title = "Substituter Collection & Pipes (`nix-substituters`)";
 
     text = ''

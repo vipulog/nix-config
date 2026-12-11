@@ -5,7 +5,6 @@
   ...
 }: {
   readme.sections.den.sections.ephemeral-host = {
-    order = 400;
     title = "Ephemeral Persistence (`persist-host` & `persist-user`)";
 
     text = ''

@@ -1,6 +1,5 @@
 {den, ...}: {
   readme.sections.den = {
-    order = 200;
     title = "Den Architecture";
 
     text = ''
@@ -12,7 +11,6 @@
 
     sections = {
       entities = {
-        order = 100;
         title = "Entities & Aspect Composition";
 
         text = ''
@@ -37,7 +35,6 @@
       };
 
       routing = {
-        order = 200;
         title = "Class Routing & Boundaries";
 
         text = ''

@@ -4,7 +4,6 @@
   ...
 }: {
   readme.sections.development.sections.checks = {
-    order = 100;
     title = "Checks";
 
     text = ''

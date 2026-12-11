@@ -6,16 +6,10 @@
 }: let
   sectionType = lib.types.submodule {
     options = {
-      order = lib.mkOption {
-        type = lib.types.int;
-        default = 1000;
-        description = "Sort order among sibling sections.";
-      };
-
       title = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
-        description = "Heading text; markdown level matches nesting depth.";
+        description = "Heading text.";
       };
 
       text = lib.mkOption {
@@ -32,41 +26,89 @@
     };
   };
 
+  readmeLayout = [
+    "structure"
+    {
+      den = [
+        "entities"
+        "routing"
+        "channel"
+        "ephemeral-host"
+        "nixpkgs-overlays"
+        "nix-substituters"
+        "secrets"
+        "personal-data"
+      ];
+    }
+    {
+      development = [
+        "checks"
+        "commands"
+      ];
+    }
+  ];
+
+  fail = msg: throw "readmeLayout: ${msg}";
+  join = lib.concatStringsSep ", ";
+  mkEntry = name: children: {inherit name children;};
+
+  parseAttrsEntry = entry: let
+    keys = builtins.attrNames entry;
+    name = builtins.head keys;
+    children = entry.${name};
+  in
+    if builtins.length keys != 1
+    then fail "expected 1 key, got: ${join keys}"
+    else if !(builtins.isList children)
+    then fail "children of '${name}' must be a list"
+    else mkEntry name children;
+
+  parseLayoutEntry = entry:
+    if builtins.isString entry
+    then mkEntry entry []
+    else if builtins.isAttrs entry
+    then parseAttrsEntry entry
+    else fail "entry must be a string or single-key attrset";
+
+  resolveEntries = path: layoutEntries: sections: let
+    entries = map parseLayoutEntry layoutEntries;
+    ordered = map (e: e.name) entries;
+    actual = builtins.attrNames sections;
+    missing = lib.subtractLists ordered actual;
+    unknown = lib.subtractLists actual ordered;
+  in
+    if ordered != lib.unique ordered
+    then fail "duplicate section in '${path}'"
+    else if missing != []
+    then fail "'${path}' missing sections: ${join missing}"
+    else if unknown != []
+    then fail "'${path}' unknown sections: ${join unknown}"
+    else entries;
+
   stripTrailingNewlines = s:
     if lib.hasSuffix "\n" s
     then stripTrailingNewlines (lib.removeSuffix "\n" s)
     else s;
 
-  renderSection = depth: sec: let
+  renderSection = path: depth: layoutEntries: sec: let
     hashes = lib.concatStrings (lib.replicate depth "#");
     heading = lib.optional (sec.title != null) "${hashes} ${sec.title}";
     body = lib.optional (sec.text != null) (stripTrailingNewlines sec.text);
 
-    childNames = let
-      compareSections = a: b: let
-        sa = sec.sections.${a};
-        sb = sec.sections.${b};
-      in
-        if sa.order != sb.order
-        then sa.order < sb.order
-        else a < b;
-    in
-      lib.pipe sec.sections [
-        builtins.attrNames
-        (builtins.sort compareSections)
-      ];
+    renderChild = e:
+      renderSection
+      "${path}.${e.name}"
+      (depth + 1)
+      e.children
+      sec.sections.${e.name};
 
-    children = lib.pipe childNames [
-      (map (name: renderSection (depth + 1) sec.sections.${name}))
-    ];
-
-    parts = lib.pipe (heading ++ body ++ children) [
-      (lib.filter (p: p != ""))
-    ];
+    entries = resolveEntries path layoutEntries sec.sections;
+    children = map renderChild entries;
+    parts = lib.filter (p: p != "") (heading ++ body ++ children);
   in
     lib.concatStringsSep "\n\n" parts;
 
-  rendered = renderSection 1 config.readme;
+  rendered = renderSection "readme" 1 readmeLayout config.readme;
 in {
   imports = [(inputs.files + "/flake-module.nix")];
 
@@ -89,9 +131,7 @@ in {
         writer.app = true;
 
         file."README.md".text =
-          lib.optionalString
-          (rendered != "")
-          "${rendered}\n";
+          lib.optionalString (rendered != "") "${rendered}\n";
       };
     };
   };

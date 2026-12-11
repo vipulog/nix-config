@@ -11,7 +11,6 @@
     '';
 
     sections.structure = {
-      order = 100;
       title = "Repository Structure";
 
       text = ''

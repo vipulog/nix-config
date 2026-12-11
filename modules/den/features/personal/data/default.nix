@@ -1,6 +1,5 @@
 {
   readme.sections.den.sections.personal-data = {
-    order = 700;
     title = "Personal Data Catalog";
 
     text = ''

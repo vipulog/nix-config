@@ -1,6 +1,5 @@
 {inputs, ...}: {
   readme.sections.den.sections.channel = {
-    order = 300;
     title = "Per-Host Channels";
 
     text = ''
