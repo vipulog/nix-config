@@ -1,9 +1,9 @@
 {den, ...}: {
   den.schema.user = {
     includes = [
-      den.policies.user-overlays-to-host
-      den.policies.user-substituters-to-host
-      den.policies.persist-user
+      den.policies.user-persist
+      den.policies.user-substituters
+      den.policies.user-overlays
     ];
   };
 }

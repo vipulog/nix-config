@@ -11,11 +11,11 @@
       Den class `nix-substituters` backed by the `nixSubstituters` option
       (`attrsOf` `{ enable ? true, url, key ? null, priority ? 100 }`):
 
-      - **`den.policies.nix-substituters`** (wired in
+      - **`den.policies.host-substituters`** (wired in
         [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
         host-level `nix-substituters` definitions into `host.class` at
         `nixSubstituters`.
-      - **`den.policies.user-substituters-to-host`** (wired in
+      - **`den.policies.user-substituters`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
         only for hosted users (`host ? class && home == null`) and routes their
         `nix-substituters` definitions into `host.class` (`receiver = host`) at
@@ -28,7 +28,7 @@
         `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
         `os`, and on `homeManager` only for standalone homes
         (`!(config.submoduleSupport.enable or false)`).
-        Hosts can exclude `nix-substituters` or `user-substituters-to-host` via
+        Hosts can exclude `host-substituters` or `user-substituters` via
         `excludes` to enforce strictly host-defined caches.
     '';
   };
@@ -98,7 +98,7 @@
       inherit (den.lib) policy;
       guard = {options, ...}: options ? nixSubstituters;
     in {
-      nix-substituters = {host, ...}:
+      host-substituters = {host, ...}:
         lib.optional (host ? class) (
           policy.route {
             fromClass = "nix-substituters";
@@ -108,7 +108,7 @@
           }
         );
 
-      user-substituters-to-host = {
+      user-substituters = {
         host ? null,
         home ? null,
         ...

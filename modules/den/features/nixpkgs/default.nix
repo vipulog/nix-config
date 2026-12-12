@@ -14,11 +14,11 @@
       `pkgs.stable` / `pkgs.unstable` from `nixpkgs` and allowing features such
       as `nur` to contribute named overlays:
 
-      - **`den.policies.nixpkgs-overlays`** (wired in
+      - **`den.policies.host-overlays`** (wired in
         [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
         host-level `nixpkgs-overlays` definitions into `host.class` at
         `nixpkgsOverlays`.
-      - **`den.policies.user-overlays-to-host`** (wired in
+      - **`den.policies.user-overlays`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
         only for hosted users (`host ? class && home == null`) and routes their
         `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
@@ -32,8 +32,8 @@
         `os`, and on `homeManager` for standalone homes and nested homes that
         disable `useGlobalPkgs`
         (`!((config.submoduleSupport.enable or false) && (osConfig.home-manager.useGlobalPkgs or false))`).
-        Hosts can exclude `nixpkgs-overlays` or `user-overlays-to-host` via
-        `excludes` to enforce strictly host-defined overlays.
+        Hosts can exclude `host-overlays` or `user-overlays` via `excludes` to
+        enforce strictly host-defined overlays.
     '';
   };
 
@@ -93,7 +93,7 @@
       inherit (den.lib) policy;
       guard = {options, ...}: options ? nixpkgsOverlays;
     in {
-      nixpkgs-overlays = {host, ...}:
+      host-overlays = {host, ...}:
         lib.optional (host ? class) (
           policy.route {
             fromClass = "nixpkgs-overlays";
@@ -103,7 +103,7 @@
           }
         );
 
-      user-overlays-to-host = {
+      user-overlays = {
         host ? null,
         user ? null,
         home ? null,

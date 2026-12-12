@@ -12,11 +12,11 @@
       defines two custom Den classes — `persist-host` and `persist-user` —
       backed by `inputs.preservation` (`preservation.preserveAt.<persistMp>`):
 
-      - **`den.policies.persist-host`** (wired in
+      - **`den.policies.host-persist`** (wired in
         [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
         `persist-host` definitions into `host.class` at
         `ephemeralHost.persistHost`.
-      - **`den.policies.persist-user`** (wired in
+      - **`den.policies.user-persist`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
         only for hosted users (`host ? class && home == null`) and routes
         `persist-user` definitions into `host.class` (`receiver = host`) at
@@ -42,7 +42,7 @@
     policies = let
       inherit (den.lib) policy;
     in {
-      persist-host = {host, ...}:
+      host-persist = {host, ...}:
         lib.optional (host ? class) (
           policy.route {
             fromClass = "persist-host";
@@ -52,7 +52,7 @@
           }
         );
 
-      persist-user = {
+      user-persist = {
         host,
         user,
         home ? null,

@@ -43,7 +43,7 @@
             disabling Den's transition defaults that forward user-placed
             host-class config (`os`, `nixos`, `darwin`) to hosts. User aspects
             only reach the host through explicit policies (such as
-            `persist-user` and `user-overlays-to-host`).
+            `user-persist`, `user-substituters`, and `user-overlays`).
           - **Built-in class routing**: `os` forwards to `host.class` (`nixos`
             or `darwin`), `user` forwards to `users.users.<user>`, and
             `homeManager` forwards to `home-manager.users.<user>` when

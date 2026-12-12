@@ -74,7 +74,7 @@ across scopes.
   disabling Den's transition defaults that forward user-placed
   host-class config (`os`, `nixos`, `darwin`) to hosts. User aspects
   only reach the host through explicit policies (such as
-  `persist-user` and `user-overlays-to-host`).
+  `user-persist`, `user-substituters`, and `user-overlays`).
 - **Built-in class routing**: `os` forwards to `host.class` (`nixos`
   or `darwin`), `user` forwards to `users.users.<user>`, and
   `homeManager` forwards to `home-manager.users.<user>` when
@@ -103,11 +103,11 @@ to the matching nixpkgs, nix-darwin, and home-manager inputs via
 defines two custom Den classes — `persist-host` and `persist-user` —
 backed by `inputs.preservation` (`preservation.preserveAt.<persistMp>`):
 
-- **`den.policies.persist-host`** (wired in
+- **`den.policies.host-persist`** (wired in
   [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
   `persist-host` definitions into `host.class` at
   `ephemeralHost.persistHost`.
-- **`den.policies.persist-user`** (wired in
+- **`den.policies.user-persist`** (wired in
   [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
   only for hosted users (`host ? class && home == null`) and routes
   `persist-user` definitions into `host.class` (`receiver = host`) at
@@ -126,11 +126,11 @@ custom Den class `nixpkgs-overlays` backed by the `nixpkgsOverlays` option
 `pkgs.stable` / `pkgs.unstable` from `nixpkgs` and allowing features such
 as `nur` to contribute named overlays:
 
-- **`den.policies.nixpkgs-overlays`** (wired in
+- **`den.policies.host-overlays`** (wired in
   [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
   host-level `nixpkgs-overlays` definitions into `host.class` at
   `nixpkgsOverlays`.
-- **`den.policies.user-overlays-to-host`** (wired in
+- **`den.policies.user-overlays`** (wired in
   [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
   only for hosted users (`host ? class && home == null`) and routes their
   `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
@@ -144,8 +144,8 @@ as `nur` to contribute named overlays:
   `os`, and on `homeManager` for standalone homes and nested homes that
   disable `useGlobalPkgs`
   (`!((config.submoduleSupport.enable or false) && (osConfig.home-manager.useGlobalPkgs or false))`).
-  Hosts can exclude `nixpkgs-overlays` or `user-overlays-to-host` via
-  `excludes` to enforce strictly host-defined overlays.
+  Hosts can exclude `host-overlays` or `user-overlays` via `excludes` to
+  enforce strictly host-defined overlays.
 
 ### Substituter Collection & Routing (`nix-substituters`)
 
@@ -153,11 +153,11 @@ as `nur` to contribute named overlays:
 Den class `nix-substituters` backed by the `nixSubstituters` option
 (`attrsOf` `{ enable ? true, url, key ? null, priority ? 100 }`):
 
-- **`den.policies.nix-substituters`** (wired in
+- **`den.policies.host-substituters`** (wired in
   [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
   host-level `nix-substituters` definitions into `host.class` at
   `nixSubstituters`.
-- **`den.policies.user-substituters-to-host`** (wired in
+- **`den.policies.user-substituters`** (wired in
   [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
   only for hosted users (`host ? class && home == null`) and routes their
   `nix-substituters` definitions into `host.class` (`receiver = host`) at
@@ -170,7 +170,7 @@ Den class `nix-substituters` backed by the `nixSubstituters` option
   `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
   `os`, and on `homeManager` only for standalone homes
   (`!(config.submoduleSupport.enable or false)`).
-  Hosts can exclude `nix-substituters` or `user-substituters-to-host` via
+  Hosts can exclude `host-substituters` or `user-substituters` via
   `excludes` to enforce strictly host-defined caches.
 
 ### Secrets & SSH Age Keys
