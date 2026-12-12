@@ -36,6 +36,7 @@
         dataDir = "/srv/paperless";
 
         settings = {
+          PAPERLESS_ALLOWED_HOSTS = svc.host;
           PAPERLESS_FILENAME_FORMAT = "{{ title }}";
           PAPERLESS_ARCHIVE_FILE_GENERATION = "always";
           PAPERLESS_AI_ENABLED = true;
