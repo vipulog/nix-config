@@ -13,12 +13,10 @@
   };
 
   den.aspects.redirector = {
-    nix-substituters = _: [
-      {
-        substituter = "https://redirector.cachix.org";
-        key = "redirector.cachix.org-1:lx9grKUxrkiq/H1qkIV/oEgRB9SmYGD2Yg37fHs6TlE=";
-      }
-    ];
+    nix-substituters.redirector = {
+      url = "https://redirector.cachix.org";
+      key = "redirector.cachix.org-1:lx9grKUxrkiq/H1qkIV/oEgRB9SmYGD2Yg37fHs6TlE=";
+    };
 
     os = {inputs', ...}: {
       environment.systemPackages = [inputs'.redirector.packages.default];

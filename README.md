@@ -79,8 +79,8 @@ across scopes.
   or `darwin`), `user` forwards to `users.users.<user>`, and
   `homeManager` forwards to `home-manager.users.<user>` when
   `"homeManager"` is in `user.classes`. Repo-specific cross-scope
-  flows use custom classes (`persist-host`, `persist-user`) or quirks
-  (`nixpkgs-overlays`).
+  flows use custom classes (`persist-host`, `persist-user`,
+  `nix-substituters`) or quirks (`nixpkgs-overlays`).
 - **Context vs module arguments**: aspect functions accepting Den
   context (`host`, `user`, `home`) run in Den's pipeline before module
   evaluation, whereas class functions (`config`, `pkgs`, `lib`,
@@ -143,26 +143,30 @@ This keeps overlays declared in user or feature aspects working even when
 a host uses `home-manager.useGlobalPkgs = true` (the default in
 `den.aspects.home-manager`) and Home Manager ignores `nixpkgs.overlays`.
 
-### Substituter Collection & Pipes (`nix-substituters`)
+### Substituter Collection & Routing (`nix-substituters`)
 
-[`modules/den/features/nix/`](modules/den/features/nix/) declares
-`den.quirks.nix-substituters` so any aspect can emit
-`{ substituter, key ? null }` entries under `nix-substituters` (for
-example `nix-community.cachix.org`, `nvf.cachix.org`, or
-`redirector.cachix.org`).
+[`modules/den/features/nix/`](modules/den/features/nix/) defines a custom
+Den class `nix-substituters` backed by the `nixSubstituters` option
+(`attrsOf` `{ enable ? true, url, key ? null, priority ? 100 }`):
 
-- **`den.aspects.nix`** applies deduplicated `extra-substituters` and
-  `extra-trusted-public-keys` on `os`, and applies `nix.settings` on
-  `homeManager` only for standalone homes (`osConfig == null`).
+- **`den.policies.nix-substituters`** (wired in
+  [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
+  host-level `nix-substituters` definitions into `host.class` at
+  `nixSubstituters`.
 - **`den.policies.user-substituters-to-host`** (wired in
-  [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
-  hosted users (`host ? class && home == null`) and exposes their
-  `nix-substituters` up to the host via `policy.pipe.expose`.
-
-This prevents duplicate `extra-substituters` across `/etc/nix/nix.conf`
-and `~/.config/nix/nix.conf`, ensures user-scoped caches reach the host
-daemon across the strict user-to-host boundary, and keeps standalone
-Home Manager targets configured.
+  [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
+  only for hosted users (`host ? class && home == null`) and routes their
+  `nix-substituters` definitions into `host.class` (`receiver = host`) at
+  `nixSubstituters`.
+- **`den.policies.home-substituters`** (wired in
+  [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
+  for standalone `den.homes` (`home != null`) and routes `nix-substituters`
+  into `homeManager` at `nixSubstituters`.
+- **`den.aspects.nix`** emits enabled, priority-sorted entries into
+  `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
+  `os`, and on `homeManager` only for standalone homes (`osConfig == null`).
+  Hosts can exclude `nix-substituters` or `user-substituters-to-host` via
+  `excludes` to enforce strictly host-defined caches.
 
 ### Secrets & SSH Age Keys
 
@@ -254,8 +258,8 @@ flake evaluation includes them.
 - **Add a feature**:
   1. Create `modules/den/features/<feature>/default.nix` defining
      `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
-     `homeManager`, `user`, `persist-host`, `persist-user`) and
-     quirks (`nixpkgs-overlays`, `nix-substituters`). Prefix helper
+     `homeManager`, `user`, `persist-host`, `persist-user`,
+     `nix-substituters`) and quirks (`nixpkgs-overlays`). Prefix helper
      files or folders with `_` so `import-tree` does not auto-import
      them as `flake-parts` modules.
   2. If the feature needs a flake input, declare

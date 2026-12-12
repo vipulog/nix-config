@@ -7,12 +7,10 @@
   };
 
   den.aspects.bootvine = {
-    nix-substituters = _: [
-      {
-        substituter = "https://wvhulle.cachix.org";
-        key = "wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0=";
-      }
-    ];
+    nix-substituters.bootvine = {
+      url = "https://wvhulle.cachix.org";
+      key = "wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0=";
+    };
 
     nixos = {
       imports = [inputs.bootvine.nixosModules.default];

@@ -203,12 +203,10 @@
       };
     };
   in {
-    nix-substituters = _: [
-      {
-        substituter = "https://nvf.cachix.org";
-        key = "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI=";
-      }
-    ];
+    nix-substituters.nvf = {
+      url = "https://nvf.cachix.org";
+      key = "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI=";
+    };
 
     os = {
       imports = [sharedModule];
