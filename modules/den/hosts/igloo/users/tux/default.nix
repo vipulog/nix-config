@@ -1,4 +1,8 @@
-{den, ...}: {
+{
+  den,
+  lib,
+  ...
+}: {
   den.aspects."tux@igloo" = {
     includes = [
       den.batteries.primary-user
@@ -20,6 +24,21 @@
       den.aspects.vesktop
       den.aspects.oxidezap
     ];
+
+    identities = {
+      host,
+      user,
+      ...
+    }: {
+      id = "${user.name}@${host.name}";
+      kind = "user";
+      host = host.name;
+      user = user.name;
+
+      sshPublicKey =
+        lib.strings.trim
+        (builtins.readFile ./res/id_tux_igloo.pub);
+    };
 
     user = {config, ...}: {
       hashedPasswordFile = config.sops.secrets.tux-password.path;

@@ -80,7 +80,7 @@ across scopes.
   `homeManager` forwards to `home-manager.users.<user>` when
   `"homeManager"` is in `user.classes`. Repo-specific cross-scope
   flows use custom classes (`persist-host`, `persist-user`,
-  `nix-substituters`, `nixpkgs-overlays`).
+  `nix-substituters`, `nixpkgs-overlays`) and quirks (`identities`).
 - **Context vs module arguments**: aspect functions accepting Den
   context (`host`, `user`, `home`) run in Den's pipeline before module
   evaluation, whereas class functions (`config`, `pkgs`, `lib`,
@@ -173,6 +173,19 @@ Den class `nix-substituters` backed by the `nixSubstituters` option
   Hosts can exclude `host-substituters` or `user-substituters` via
   `excludes` to enforce strictly host-defined caches.
 
+### Entity Identities (`identities`)
+
+[`modules/den/features/identities/`](modules/den/features/identities/)
+declares the `identities` Den quirk for sharing public entity metadata
+(such as SSH public keys) across scopes without cross-host path imports:
+
+- **`den.policies.identities`** (wired in
+  [`modules/den/default.nix`](modules/den/default.nix)) runs for every
+  declared host, hosted user, and standalone `den.homes` target,
+  collecting `identities` across all declared hosts, hosted users, and
+  standalone `den.homes` targets via `pipe.collectAll` (deduplicated with
+  `lib.unique`).
+
 ### Secrets & SSH Age Keys
 
 - [`modules/den/features/sops/`](modules/den/features/sops/) wires
@@ -264,9 +277,9 @@ flake evaluation includes them.
   1. Create `modules/den/features/<feature>/default.nix` defining
      `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
      `homeManager`, `user`, `persist-host`, `persist-user`,
-     `nix-substituters`, `nixpkgs-overlays`). Prefix helper
-     files or folders with `_` so `import-tree` does not auto-import
-     them as `flake-parts` modules.
+     `nix-substituters`, `nixpkgs-overlays`) and quirks
+     (`identities`). Prefix helper files or folders with `_` so
+     `import-tree` does not auto-import them as `flake-parts` modules.
   2. If the feature needs a flake input, declare
      `flake-file.inputs.<name>` inside the module and regenerate
      `flake.nix` with `nix run .#write-flake`.

@@ -36,6 +36,7 @@
         "ephemeral-host"
         "nixpkgs-overlays"
         "nix-substituters"
+        "identities"
         "secrets"
         "personal-data"
         "recipes"

@@ -31,7 +31,17 @@
       den.aspects.glacier.uptime-kuma
     ];
 
-    nixos = {config, ...}: {
+    nixos = {
+      config,
+      identities,
+      ...
+    }: let
+      tuxIglooKeys = map (i: i.sshPublicKey) (
+        builtins.filter
+        (i: i.id == "tux@igloo" && i ? sshPublicKey)
+        identities
+      );
+    in {
       boot = {
         kernelParams = [
           "console=tty1"
@@ -81,10 +91,7 @@
 
       users.users.root = {
         hashedPasswordFile = config.sops.secrets.root-password.path;
-
-        openssh.authorizedKeys.keyFiles = [
-          ../igloo/users/tux/res/id_tux_igloo.pub
-        ];
+        openssh.authorizedKeys.keys = tuxIglooKeys;
       };
 
       personalData = {
