@@ -49,7 +49,7 @@
             `homeManager` forwards to `home-manager.users.<user>` when
             `"homeManager"` is in `user.classes`. Repo-specific cross-scope
             flows use custom classes (`persist-host`, `persist-user`,
-            `nix-substituters`) or quirks (`nixpkgs-overlays`).
+            `nix-substituters`, `nixpkgs-overlays`).
           - **Context vs module arguments**: aspect functions accepting Den
             context (`host`, `user`, `home`) run in Den's pipeline before module
             evaluation, whereas class functions (`config`, `pkgs`, `lib`,
@@ -105,7 +105,7 @@
             1. Create `modules/den/features/<feature>/default.nix` defining
                `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
                `homeManager`, `user`, `persist-host`, `persist-user`,
-               `nix-substituters`) and quirks (`nixpkgs-overlays`). Prefix helper
+               `nix-substituters`, `nixpkgs-overlays`). Prefix helper
                files or folders with `_` so `import-tree` does not auto-import
                them as `flake-parts` modules.
             2. If the feature needs a flake input, declare

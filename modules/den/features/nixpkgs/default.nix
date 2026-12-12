@@ -5,128 +5,196 @@
   ...
 }: {
   readme.sections.den.sections.nixpkgs-overlays = {
-    title = "Overlay Collection & Pipes (`nixpkgs-overlays`)";
+    title = "Overlay Collection & Routing (`nixpkgs-overlays`)";
 
     text = ''
-      [`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) declares
-      `den.quirks.nixpkgs-overlays` so any aspect can emit `{ name, overlay }`
-      entries (or overlay functions) under `nixpkgs-overlays` (for example
-      `pkgs.stable` / `pkgs.unstable` from `nixpkgs`, or
-      `inputs.nur.overlays.default` from `nur`).
+      [`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) defines a
+      custom Den class `nixpkgs-overlays` backed by the `nixpkgsOverlays` option
+      (`attrsOf` `{ enable ? true, overlay, priority ? 100 }`), providing
+      `pkgs.stable` / `pkgs.unstable` from `nixpkgs` and allowing features such
+      as `nur` to contribute named overlays:
 
-      - **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
+      - **`den.policies.nixpkgs-overlays`** (wired in
+        [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
+        host-level `nixpkgs-overlays` definitions into `host.class` at
+        `nixpkgsOverlays`.
+      - **`den.policies.user-overlays-to-host`** (wired in
+        [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
+        only for hosted users (`host ? class && home == null`) and routes their
+        `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
+        when `"homeManager"` is in `user.classes`, into `homeManager` at
+        `nixpkgsOverlays`.
+      - **`den.policies.home-overlays`** (wired in
+        [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
+        for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
+        into `homeManager` at `nixpkgsOverlays`.
+      - **`den.aspects.nixpkgs`** applies enabled, priority-sorted overlays on
         `os`, and on `homeManager` whenever
         `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
-        homes and any host that disables `useGlobalPkgs`). Named
-        `{ name, overlay }` entries deduplicate by `name` with **first-wins**
-        semantics (later entries with the same `name` are silently ignored),
-        while bare overlay functions are always appended in order without
-        deduplication.
-      - **`den.policies.user-overlays-to-host`** (wired in
-        [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
-        hosted users (`host ? class && home == null`) and exposes their
-        `nixpkgs-overlays` up to the host via `policy.pipe.expose`.
-
-      This keeps overlays declared in user or feature aspects working even when
-      a host uses `home-manager.useGlobalPkgs = true` (the default in
-      `den.aspects.home-manager`) and Home Manager ignores `nixpkgs.overlays`.
+        homes and any host that disables `useGlobalPkgs`). Hosts can exclude
+        `nixpkgs-overlays` or `user-overlays-to-host` via `excludes` to enforce
+        strictly host-defined overlays.
     '';
   };
 
-  den = {
-    quirks.nixpkgs-overlays = {
-      description = "nixpkgs overlays collected from aspects.";
+  den = let
+    sharedConfig = {
+      problems.handlers."gtk+".broken = "warn";
     };
 
-    policies.user-overlays-to-host = {
-      host ? null,
-      home ? null,
-      ...
-    }: let
-      isHostUser = host ? class && home == null;
-    in
-      lib.optional isHostUser (
-        den.lib.policy.pipe.from "nixpkgs-overlays" [
-          den.lib.policy.pipe.expose
-        ]
-      );
+    unstableConfig = sharedConfig;
+    stableConfig = sharedConfig // {rewriteURL = url: url;};
 
-    aspects.nixpkgs = let
-      sharedConfig = {
-        problems.handlers."gtk+".broken = "warn";
-      };
+    overlayType = lib.mkOptionType {
+      name = "nixpkgs-overlay";
+      description = "A nixpkgs overlay function.";
+      check = builtins.isFunction;
+      merge = _loc: defs: (builtins.head defs).value;
+    };
 
-      unstableConfig = sharedConfig;
-      stableConfig = sharedConfig // {rewriteURL = url: url;};
-
-      dedupOverlays = entries: let
-        isNamed = item:
-          builtins.isAttrs item && item ? name && item ? overlay;
-
-        step = acc: item:
-          if !(isNamed item)
-          then acc // {overlays = acc.overlays ++ [item];}
-          else if acc.seen ? ${item.name}
-          then acc
-          else {
-            seen = acc.seen // {${item.name} = true;};
-            overlays = acc.overlays ++ [item.overlay];
-          };
-
-        collect = builtins.foldl' step {
-          seen = {};
-          overlays = [];
+    overlaySubmodule = lib.types.submodule {
+      options = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Whether to enable this overlay.";
         };
-      in
-        lib.pipe entries [
-          collect
-          (acc: acc.overlays)
-        ];
+
+        overlay = lib.mkOption {
+          type = overlayType;
+          description = "Nixpkgs overlay function.";
+        };
+
+        priority = lib.mkOption {
+          type = lib.types.int;
+          default = 100;
+          description = "Ordering priority (lower values are applied earlier).";
+        };
+      };
+    };
+
+    nixpkgsOverlaysOption = lib.mkOption {
+      type = lib.types.attrsOf overlaySubmodule;
+      default = {};
+      description = "nixpkgs overlays.";
+    };
+
+    collectOverlays = entries:
+      lib.pipe entries [
+        builtins.attrValues
+        (builtins.filter (o: o.enable))
+        (lib.sort (a: b: a.priority < b.priority))
+        (map (o: o.overlay))
+      ];
+  in {
+    classes.nixpkgs-overlays.description = "nixpkgs overlays.";
+
+    policies = let
+      inherit (den.lib) policy;
+      guard = {options, ...}: options ? nixpkgsOverlays;
     in {
-      os = {nixpkgs-overlays, ...}: {
-        nixpkgs = {
-          config = sharedConfig;
-          overlays = dedupOverlays nixpkgs-overlays;
-        };
-      };
+      nixpkgs-overlays = {host, ...}:
+        lib.optional (host ? class) (
+          policy.route {
+            fromClass = "nixpkgs-overlays";
+            intoClass = host.class;
+            path = ["nixpkgsOverlays"];
+            inherit guard;
+          }
+        );
 
-      homeManager = {
-        lib,
-        osConfig ? null,
-        nixpkgs-overlays,
+      user-overlays-to-host = {
+        host ? null,
+        user ? null,
+        home ? null,
         ...
       }: let
-        useHostPkgs = osConfig.home-manager.useGlobalPkgs or false;
-      in {
-        config = lib.mkIf (!useHostPkgs) {
-          nixpkgs = {
-            config = sharedConfig;
-            overlays = dedupOverlays nixpkgs-overlays;
-          };
-        };
-      };
+        hasHomeManager =
+          user != null && builtins.elem "homeManager" (user.classes or []);
+      in
+        lib.optionals (host ? class && home == null) (
+          lib.concatLists [
+            [
+              (policy.route {
+                fromClass = "nixpkgs-overlays";
+                intoClass = host.class;
+                path = ["nixpkgsOverlays"];
+                receiver = host;
+                inherit guard;
+              })
+            ]
+            (lib.optional hasHomeManager (
+              policy.route {
+                fromClass = "nixpkgs-overlays";
+                intoClass = "homeManager";
+                path = ["nixpkgsOverlays"];
+                inherit guard;
+              }
+            ))
+          ]
+        );
 
-      nixpkgs-overlays = _: [
-        {
-          name = "stable";
+      home-overlays = {home ? null, ...}:
+        lib.optional (home != null) (
+          policy.route {
+            fromClass = "nixpkgs-overlays";
+            intoClass = "homeManager";
+            path = ["nixpkgsOverlays"];
+            inherit guard;
+          }
+        );
+    };
+
+    aspects.nixpkgs = {
+      nixpkgs-overlays = {
+        stable = {
           overlay = final: _prev: {
             stable = import inputs.nixpkgs-stable {
               inherit (final.stdenv.hostPlatform) system;
               config = stableConfig;
             };
           };
-        }
+        };
 
-        {
-          name = "unstable";
+        unstable = {
           overlay = final: _prev: {
             unstable = import inputs.nixpkgs {
               inherit (final.stdenv.hostPlatform) system;
               config = unstableConfig;
             };
           };
-        }
-      ];
+        };
+      };
+
+      os = {config, ...}: let
+        overlays = collectOverlays config.nixpkgsOverlays;
+      in {
+        options.nixpkgsOverlays = nixpkgsOverlaysOption;
+
+        config.nixpkgs = {
+          config = sharedConfig;
+          overlays = lib.mkIf (overlays != []) overlays;
+        };
+      };
+
+      homeManager = {
+        lib,
+        config,
+        osConfig ? null,
+        ...
+      }: let
+        useHostPkgs = osConfig.home-manager.useGlobalPkgs or false;
+        overlays = collectOverlays config.nixpkgsOverlays;
+      in {
+        options.nixpkgsOverlays = nixpkgsOverlaysOption;
+
+        config = lib.mkIf (!useHostPkgs) {
+          nixpkgs = {
+            config = sharedConfig;
+            overlays = lib.mkIf (overlays != []) overlays;
+          };
+        };
+      };
     };
   };
 }

@@ -80,7 +80,7 @@ across scopes.
   `homeManager` forwards to `home-manager.users.<user>` when
   `"homeManager"` is in `user.classes`. Repo-specific cross-scope
   flows use custom classes (`persist-host`, `persist-user`,
-  `nix-substituters`) or quirks (`nixpkgs-overlays`).
+  `nix-substituters`, `nixpkgs-overlays`).
 - **Context vs module arguments**: aspect functions accepting Den
   context (`host`, `user`, `home`) run in Den's pipeline before module
   evaluation, whereas class functions (`config`, `pkgs`, `lib`,
@@ -118,30 +118,34 @@ backed by `inputs.preservation` (`preservation.preserveAt.<persistMp>`):
   `persist-user` entries unconditionally without breaking non-ephemeral
   hosts.
 
-### Overlay Collection & Pipes (`nixpkgs-overlays`)
+### Overlay Collection & Routing (`nixpkgs-overlays`)
 
-[`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) declares
-`den.quirks.nixpkgs-overlays` so any aspect can emit `{ name, overlay }`
-entries (or overlay functions) under `nixpkgs-overlays` (for example
-`pkgs.stable` / `pkgs.unstable` from `nixpkgs`, or
-`inputs.nur.overlays.default` from `nur`).
+[`modules/den/features/nixpkgs/`](modules/den/features/nixpkgs/) defines a
+custom Den class `nixpkgs-overlays` backed by the `nixpkgsOverlays` option
+(`attrsOf` `{ enable ? true, overlay, priority ? 100 }`), providing
+`pkgs.stable` / `pkgs.unstable` from `nixpkgs` and allowing features such
+as `nur` to contribute named overlays:
 
-- **`den.aspects.nixpkgs`** applies deduplicated `nixpkgs-overlays` on
+- **`den.policies.nixpkgs-overlays`** (wired in
+  [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
+  host-level `nixpkgs-overlays` definitions into `host.class` at
+  `nixpkgsOverlays`.
+- **`den.policies.user-overlays-to-host`** (wired in
+  [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
+  only for hosted users (`host ? class && home == null`) and routes their
+  `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
+  when `"homeManager"` is in `user.classes`, into `homeManager` at
+  `nixpkgsOverlays`.
+- **`den.policies.home-overlays`** (wired in
+  [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
+  for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
+  into `homeManager` at `nixpkgsOverlays`.
+- **`den.aspects.nixpkgs`** applies enabled, priority-sorted overlays on
   `os`, and on `homeManager` whenever
   `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
-  homes and any host that disables `useGlobalPkgs`). Named
-  `{ name, overlay }` entries deduplicate by `name` with **first-wins**
-  semantics (later entries with the same `name` are silently ignored),
-  while bare overlay functions are always appended in order without
-  deduplication.
-- **`den.policies.user-overlays-to-host`** (wired in
-  [`modules/den/users/default.nix`](modules/den/users/default.nix)) matches
-  hosted users (`host ? class && home == null`) and exposes their
-  `nixpkgs-overlays` up to the host via `policy.pipe.expose`.
-
-This keeps overlays declared in user or feature aspects working even when
-a host uses `home-manager.useGlobalPkgs = true` (the default in
-`den.aspects.home-manager`) and Home Manager ignores `nixpkgs.overlays`.
+  homes and any host that disables `useGlobalPkgs`). Hosts can exclude
+  `nixpkgs-overlays` or `user-overlays-to-host` via `excludes` to enforce
+  strictly host-defined overlays.
 
 ### Substituter Collection & Routing (`nix-substituters`)
 
@@ -259,7 +263,7 @@ flake evaluation includes them.
   1. Create `modules/den/features/<feature>/default.nix` defining
      `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
      `homeManager`, `user`, `persist-host`, `persist-user`,
-     `nix-substituters`) and quirks (`nixpkgs-overlays`). Prefix helper
+     `nix-substituters`, `nixpkgs-overlays`). Prefix helper
      files or folders with `_` so `import-tree` does not auto-import
      them as `flake-parts` modules.
   2. If the feature needs a flake input, declare
