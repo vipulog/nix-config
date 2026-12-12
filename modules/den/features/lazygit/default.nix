@@ -1,12 +1,36 @@
 {
   den.aspects.lazygit = let
-    sharedModule = {pkgs, ...}: {
+    sharedModule = {
+      lib,
+      pkgs,
+      ...
+    }: {
       programs.lazygit = {
         enable = true;
 
         settings = {
           git.diffRenderers = [
-            {command = "${pkgs.delta}/bin/delta --dark --paging=never";}
+            {
+              name = "delta";
+
+              command = lib.concatStringsSep " " [
+                "${pkgs.delta}/bin/delta"
+                "--dark"
+                "--paging=never"
+              ];
+            }
+
+            {
+              name = "difft";
+              type = "extDiff";
+
+              command = lib.concatStringsSep " " [
+                "${pkgs.difftastic}/bin/difft"
+                "--color=always"
+                "--background={{colorScheme}}"
+                "--context={{diffContext}}"
+              ];
+            }
           ];
 
           gui = {
