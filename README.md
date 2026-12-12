@@ -141,11 +141,11 @@ as `nur` to contribute named overlays:
   for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
   into `homeManager` at `nixpkgsOverlays`.
 - **`den.aspects.nixpkgs`** applies enabled, priority-sorted overlays on
-  `os`, and on `homeManager` whenever
-  `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
-  homes and any host that disables `useGlobalPkgs`). Hosts can exclude
-  `nixpkgs-overlays` or `user-overlays-to-host` via `excludes` to enforce
-  strictly host-defined overlays.
+  `os`, and on `homeManager` for standalone homes and nested homes that
+  disable `useGlobalPkgs`
+  (`!((config.submoduleSupport.enable or false) && (osConfig.home-manager.useGlobalPkgs or false))`).
+  Hosts can exclude `nixpkgs-overlays` or `user-overlays-to-host` via
+  `excludes` to enforce strictly host-defined overlays.
 
 ### Substituter Collection & Routing (`nix-substituters`)
 
@@ -168,7 +168,8 @@ Den class `nix-substituters` backed by the `nixSubstituters` option
   into `homeManager` at `nixSubstituters`.
 - **`den.aspects.nix`** emits enabled, priority-sorted entries into
   `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
-  `os`, and on `homeManager` only for standalone homes (`osConfig == null`).
+  `os`, and on `homeManager` only for standalone homes
+  (`!(config.submoduleSupport.enable or false)`).
   Hosts can exclude `nix-substituters` or `user-substituters-to-host` via
   `excludes` to enforce strictly host-defined caches.
 

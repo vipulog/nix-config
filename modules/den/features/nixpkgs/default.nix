@@ -29,11 +29,11 @@
         for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
         into `homeManager` at `nixpkgsOverlays`.
       - **`den.aspects.nixpkgs`** applies enabled, priority-sorted overlays on
-        `os`, and on `homeManager` whenever
-        `!(osConfig.home-manager.useGlobalPkgs or false)` (covering standalone
-        homes and any host that disables `useGlobalPkgs`). Hosts can exclude
-        `nixpkgs-overlays` or `user-overlays-to-host` via `excludes` to enforce
-        strictly host-defined overlays.
+        `os`, and on `homeManager` for standalone homes and nested homes that
+        disable `useGlobalPkgs`
+        (`!((config.submoduleSupport.enable or false) && (osConfig.home-manager.useGlobalPkgs or false))`).
+        Hosts can exclude `nixpkgs-overlays` or `user-overlays-to-host` via
+        `excludes` to enforce strictly host-defined overlays.
     '';
   };
 
@@ -183,7 +183,10 @@
         osConfig ? null,
         ...
       }: let
-        useHostPkgs = osConfig.home-manager.useGlobalPkgs or false;
+        useHostPkgs =
+          (config.submoduleSupport.enable or false)
+          && (osConfig.home-manager.useGlobalPkgs or false);
+
         overlays = collectOverlays config.nixpkgsOverlays;
       in {
         options.nixpkgsOverlays = nixpkgsOverlaysOption;

@@ -26,7 +26,8 @@
         into `homeManager` at `nixSubstituters`.
       - **`den.aspects.nix`** emits enabled, priority-sorted entries into
         `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
-        `os`, and on `homeManager` only for standalone homes (`osConfig == null`).
+        `os`, and on `homeManager` only for standalone homes
+        (`!(config.submoduleSupport.enable or false)`).
         Hosts can exclude `nix-substituters` or `user-substituters-to-host` via
         `excludes` to enforce strictly host-defined caches.
     '';
@@ -207,16 +208,17 @@
         lib,
         pkgs,
         config,
-        osConfig ? null,
         ...
-      }: {
+      }: let
+        isStandalone = !(config.submoduleSupport.enable or false);
+      in {
         options.nixSubstituters = nixSubstitutersOption;
 
         config = {
           nix = {
             package = lib.mkDefault pkgs.nix;
 
-            settings = lib.mkIf (osConfig == null) (
+            settings = lib.mkIf isStandalone (
               mkSettings config.nixSubstituters
             );
 
