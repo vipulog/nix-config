@@ -94,9 +94,10 @@
                on target hosts (and optionally add
                `modules/den/hosts/<host>/users/<user>/default.nix`).
             3. For a standalone Home Manager target, add
-               `modules/den/homes/<user>/default.nix` declaring
+               `modules/den/homes/<name>/default.nix` declaring
                `den.homes.<system>.<user>` (or `"<user>@<host>"`) and
-               `home.stateVersion`.
+               `home.stateVersion` (on `den.aspects."<user>@<host>"` or via
+               entity `includes` rather than shared `den.aspects.<user>`).
             4. If using `den.aspects.personal.secrets`, add `<user>_<host>.yaml`
                or `<user>.yaml` to `inputs.my-secrets/secrets/sops/` and enroll
                the user's SSH key.
