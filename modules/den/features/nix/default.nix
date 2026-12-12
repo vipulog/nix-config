@@ -109,11 +109,12 @@
         );
 
       user-substituters = {
-        host ? null,
+        host,
+        user,
         home ? null,
         ...
       }:
-        lib.optional (host ? class && home == null) (
+        lib.optional (host ? class && user != null && home == null) (
           policy.route {
             fromClass = "nix-substituters";
             intoClass = host.class;
@@ -123,7 +124,7 @@
           }
         );
 
-      home-substituters = {home ? null, ...}:
+      home-substituters = {home, ...}:
         lib.optional (home != null) (
           policy.route {
             fromClass = "nix-substituters";

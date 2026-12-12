@@ -104,13 +104,12 @@
         );
 
       user-overlays = {
-        host ? null,
-        user ? null,
+        host,
+        user,
         home ? null,
         ...
       }: let
-        hasHomeManager =
-          user != null && builtins.elem "homeManager" (user.classes or []);
+        hasHomeManager = builtins.elem "homeManager" (user.classes or []);
       in
         lib.optionals (host ? class && home == null) (
           lib.concatLists [
@@ -134,7 +133,7 @@
           ]
         );
 
-      home-overlays = {home ? null, ...}:
+      home-overlays = {home, ...}:
         lib.optional (home != null) (
           policy.route {
             fromClass = "nixpkgs-overlays";
