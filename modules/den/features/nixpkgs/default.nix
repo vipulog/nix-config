@@ -21,9 +21,9 @@
       - **`den.policies.user-overlays`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
         only for hosted users (`host ? class && home == null`) and routes their
-        `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
-        when `"homeManager"` is in `user.classes`, into `homeManager` at
-        `nixpkgsOverlays`.
+        `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) at
+        `nixpkgsUserOverlays.<user>` and, when `"homeManager"` is in
+        `user.classes`, into `homeManager` at `nixpkgsOverlays`.
       - **`den.policies.home-overlays`** (wired in
         [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
         for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
@@ -49,7 +49,7 @@
       name = "nixpkgs-overlay";
       description = "A nixpkgs overlay function.";
       check = builtins.isFunction;
-      merge = _loc: defs: (builtins.head defs).value;
+      merge = lib.mergeOneOption;
     };
 
     overlaySubmodule = lib.types.submodule {
@@ -73,15 +73,23 @@
       };
     };
 
+    overlaysAttrsType = lib.types.attrsOf overlaySubmodule;
+
     nixpkgsOverlaysOption = lib.mkOption {
-      type = lib.types.attrsOf overlaySubmodule;
+      type = overlaysAttrsType;
       default = {};
       description = "nixpkgs overlays.";
     };
 
-    collectOverlays = entries:
-      lib.pipe entries [
-        builtins.attrValues
+    nixpkgsUserOverlaysOption = lib.mkOption {
+      type = lib.types.attrsOf overlaysAttrsType;
+      default = {};
+      description = "User-scoped nixpkgs overlays routed to the host.";
+    };
+
+    collectOverlays = overlaySets:
+      lib.pipe overlaySets [
+        (lib.concatMap builtins.attrValues)
         (builtins.filter (o: o.enable))
         (lib.sort (a: b: a.priority < b.priority))
         (map (o: o.overlay))
@@ -92,6 +100,7 @@
     policies = let
       inherit (den.lib) policy;
       guard = {options, ...}: options ? nixpkgsOverlays;
+      userHostGuard = {options, ...}: options ? nixpkgsUserOverlays;
     in {
       host-overlays = {host, ...}:
         lib.optional (host ? class) (
@@ -117,9 +126,9 @@
               (policy.route {
                 fromClass = "nixpkgs-overlays";
                 intoClass = host.class;
-                path = ["nixpkgsOverlays"];
+                path = ["nixpkgsUserOverlays" user.name];
                 receiver = host;
-                inherit guard;
+                guard = userHostGuard;
               })
             ]
             (lib.optional hasHomeManager (
@@ -166,9 +175,17 @@
       };
 
       os = {config, ...}: let
-        overlays = collectOverlays config.nixpkgsOverlays;
+        overlays = collectOverlays (
+          lib.concatLists [
+            [config.nixpkgsOverlays]
+            (lib.attrValues config.nixpkgsUserOverlays)
+          ]
+        );
       in {
-        options.nixpkgsOverlays = nixpkgsOverlaysOption;
+        options = {
+          nixpkgsOverlays = nixpkgsOverlaysOption;
+          nixpkgsUserOverlays = nixpkgsUserOverlaysOption;
+        };
 
         config.nixpkgs = {
           config = sharedConfig;
@@ -186,7 +203,7 @@
           (config.submoduleSupport.enable or false)
           && (osConfig.home-manager.useGlobalPkgs or false);
 
-        overlays = collectOverlays config.nixpkgsOverlays;
+        overlays = collectOverlays [config.nixpkgsOverlays];
       in {
         options.nixpkgsOverlays = nixpkgsOverlaysOption;
 

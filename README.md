@@ -133,9 +133,9 @@ as `nur` to contribute named overlays:
 - **`den.policies.user-overlays`** (wired in
   [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
   only for hosted users (`host ? class && home == null`) and routes their
-  `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) and,
-  when `"homeManager"` is in `user.classes`, into `homeManager` at
-  `nixpkgsOverlays`.
+  `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) at
+  `nixpkgsUserOverlays.<user>` and, when `"homeManager"` is in
+  `user.classes`, into `homeManager` at `nixpkgsOverlays`.
 - **`den.policies.home-overlays`** (wired in
   [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
   for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
