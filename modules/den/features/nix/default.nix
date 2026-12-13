@@ -79,6 +79,13 @@
     in {
       connect-timeout = 5;
       fallback = true;
+      tarball-ttl = 86400;
+
+      max-jobs = "auto";
+      cores = 0;
+
+      max-substitution-jobs = 32;
+      http-connections = 50;
 
       experimental-features = [
         "nix-command"
@@ -91,6 +98,11 @@
       extra-substituters = lib.mkIf (urls != []) urls;
       extra-trusted-public-keys = lib.mkIf (keys != []) keys;
     };
+
+    mkSharedPkgs = pkgs: [
+      pkgs.nix-fast-build
+      pkgs.nix-eval-jobs
+    ];
   in {
     classes.nix-substituters.description = "Nix binary cache substituters.";
 
@@ -141,11 +153,32 @@
         key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
       };
 
-      os = {config, ...}: {
+      nixpkgs-overlays.lix = {
+        overlay = final: prev: {
+          inherit (prev.lixPackageSets.stable) nix-eval-jobs;
+
+          # Override prev.nix-fast-build directly: prev.lixPackageSets uses
+          # final.callPackage, so inheriting nix-fast-build from it recurses.
+          nix-fast-build = prev.nix-fast-build.override {
+            inherit (final) nix-eval-jobs;
+          };
+        };
+      };
+
+      os = {
+        config,
+        pkgs,
+        ...
+      }: {
         options.nixSubstituters = nixSubstitutersOption;
 
         config = {
-          nix.settings = mkSettings config.nixSubstituters;
+          environment.systemPackages = mkSharedPkgs pkgs;
+
+          nix = {
+            package = pkgs.lixPackageSets.stable.lix;
+            settings = mkSettings config.nixSubstituters;
+          };
         };
       };
 
@@ -216,8 +249,10 @@
         options.nixSubstituters = nixSubstitutersOption;
 
         config = {
+          home.packages = lib.mkIf isStandalone (mkSharedPkgs pkgs);
+
           nix = {
-            package = lib.mkDefault pkgs.nix;
+            package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
 
             settings = lib.mkIf isStandalone (
               mkSettings config.nixSubstituters
