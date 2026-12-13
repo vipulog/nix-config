@@ -11,7 +11,8 @@
 
       text = ''
         Inside the devshell (`nix develop`), `den.lib.nh.denShell` exposes
-        per-target `nh` wrapper commands (`<target> test --ask`,
+        `nh` wrapper commands for targets matching the current system
+        (defaulting to `build`, e.g., `<os-target> test --ask` or
         `<target> switch --ask`), along with formatters and git hooks.
 
         ```sh

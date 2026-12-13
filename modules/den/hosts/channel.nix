@@ -8,7 +8,9 @@
       `"stable"`). Setting `channel` on a host atomically switches both
       `instantiate` (`nixosSystem` / `darwinSystem`) and `home-manager.module`
       to the matching nixpkgs, nix-darwin, and home-manager inputs via
-      `lib.mkDefault`.
+      `lib.mkDefault`. Standalone `den.homes` targets do not read `channel`
+      and always use the default (`unstable`) `nixpkgs` and `home-manager`
+      inputs.
     '';
   };
 

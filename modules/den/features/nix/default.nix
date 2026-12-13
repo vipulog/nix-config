@@ -28,8 +28,10 @@
         `nix.settings.extra-substituters` and `extra-trusted-public-keys` on
         `os`, and on `homeManager` only for standalone homes
         (`!(config.submoduleSupport.enable or false)`).
-        Hosts can exclude `host-substituters` or `user-substituters` via
-        `excludes` to enforce strictly host-defined caches.
+        Hosts can exclude `den.policies.user-substituters` via `excludes` to
+        enforce strictly host-defined caches, while excluding
+        `den.policies.host-substituters` disables host-level substituter routing
+        altogether (including `nix-community`).
     '';
   };
 

@@ -18,12 +18,16 @@
         [`modules/den/hosts/default.nix`](modules/den/hosts/default.nix)) routes
         host-level `nixpkgs-overlays` definitions into `host.class` at
         `nixpkgsOverlays`.
-      - **`den.policies.user-overlays`** (wired in
+      - **`den.policies.user-host-overlays`** (wired in
         [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
         only for hosted users (`host ? class && home == null`) and routes their
         `nixpkgs-overlays` definitions into `host.class` (`receiver = host`) at
-        `nixpkgsUserOverlays.<user>` and, when `"homeManager"` is in
-        `user.classes`, into `homeManager` at `nixpkgsOverlays`.
+        `nixpkgsUserOverlays.<user>`.
+      - **`den.policies.user-home-overlays`** (wired in
+        [`modules/den/users/default.nix`](modules/den/users/default.nix)) fires
+        for hosted users with `"homeManager"` in `user.classes`
+        (`host ? class && home == null`) and routes their `nixpkgs-overlays`
+        definitions into `homeManager` at `nixpkgsOverlays`.
       - **`den.policies.home-overlays`** (wired in
         [`modules/den/homes/default.nix`](modules/den/homes/default.nix)) fires
         for standalone `den.homes` (`home != null`) and routes `nixpkgs-overlays`
@@ -32,8 +36,11 @@
         `os`, and on `homeManager` for standalone homes and nested homes that
         disable `useGlobalPkgs`
         (`!((config.submoduleSupport.enable or false) && (osConfig.home-manager.useGlobalPkgs or false))`).
-        Hosts can exclude `host-overlays` or `user-overlays` via `excludes` to
-        enforce strictly host-defined overlays.
+        Hosts can exclude `den.policies.user-host-overlays` via `excludes` to
+        enforce strictly host-defined overlays on `os` (while keeping
+        `user-home-overlays` working when `useGlobalPkgs` is disabled), whereas
+        excluding `den.policies.host-overlays` disables host-level overlay
+        routing altogether (including `pkgs.stable`, `pkgs.unstable`, and `lix`).
     '';
   };
 

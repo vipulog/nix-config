@@ -18,9 +18,10 @@
       - [`modules/den/features/personal/secrets.nix`](modules/den/features/personal/secrets.nix)
         defaults `sops.defaultSopsFile` inside
         `inputs.my-secrets/secrets/sops/` by scope — `<host>.yaml` for hosts,
-        `<user>_<host>.yaml` for hosted Home Manager users, or `<user>.yaml`
-        for standalone homes — and exposes `personalSecrets.sharedSopsFile`
-        (`shared.yaml`).
+        `<user>_<host>.yaml` for Home Manager scopes with `host` in context
+        (hosted users and `"<user>@<host>"` standalone homes), or `<user>.yaml`
+        for hostless standalone homes (`host = null`) — and exposes
+        `personalSecrets.sharedSopsFile` (`shared.yaml`).
       - **Prerequisites (`my-secrets` & SSH keys)**: hosts and users that
         include `den.aspects.personal.secrets` (such as `igloo`, `tux@igloo`,
         and `glacier`; omitted by `frost` and standalone `den.homes.tux`)
@@ -29,9 +30,10 @@
         `secrets/sops/*.yaml` files encrypted for the target's age recipient.
         At activation time, `sops-nix` expects the matching SSH ed25519 private
         key to already be present at the discovered path (`/etc/ssh/host_<host>`
-        from `den.aspects.sshd` on hosts, or `~/.ssh/id_<user>_<host>` /
-        `~/.ssh/id_<user>` from `den.aspects.ssh` on Home Manager) and enrolled
-        as an age recipient in `my-secrets`.
+        from `den.aspects.sshd` on hosts, or `~/.ssh/id_<user>_<host>` when
+        `host` is in context / `~/.ssh/id_<user>` when `host = null` from
+        `den.aspects.ssh` on Home Manager) and enrolled as an age recipient in
+        `my-secrets`.
     '';
   };
 
