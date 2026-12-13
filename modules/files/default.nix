@@ -37,6 +37,7 @@
         "nixpkgs-overlays"
         "nix-substituters"
         "identities"
+        "syncthing-peers"
         "secrets"
         "personal-data"
         "recipes"

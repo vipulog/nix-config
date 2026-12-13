@@ -16,10 +16,12 @@
         persistence when `persist = true` — `os` emits to `persist-host` (when
         `rootDir` is set), and hosted `homeManager` emits home-relative paths to
         `persist-user` (when `rootDir` is at or inside `home.homeDirectory`).
-      - **Sync & backup**: `personal.data.sync` compiles Syncthing hub/peer
-        topologies and `.stignore` patterns from `personalData`, while
-        `personal.data.backup` compiles Restic backup paths and exclusion rules
-        from the same datasets and `excludeGroups`.
+      - **Sync & backup**: `personal.data.sync` reads Nix device IDs from
+        `syncthingPeers` (filtered by `personalSync.peers`), keeps non-Nix peers
+        and per-device dataset/exclude rules in `personalSync.devices`, and
+        compiles Syncthing hub/peer topologies and `.stignore` patterns from
+        `personalData`; `personal.data.backup` compiles Restic backup paths and
+        exclusion rules from the same datasets and `excludeGroups`.
     '';
   };
 

@@ -31,6 +31,11 @@
       den.aspects.glacier.uptime-kuma
     ];
 
+    syncthingPeers = {host, ...}: {
+      inherit (host) name;
+      id = "GWKJUX2-RIITNN7-RCYJ3IH-TQQ25E6-CNU5GIU-X2BF25J-RGFHJLK-73XAXQ7";
+    };
+
     nixos = {
       config,
       identities,

@@ -40,6 +40,15 @@
         (builtins.readFile ./res/id_tux_igloo.pub);
     };
 
+    syncthingPeers = {
+      host,
+      user,
+      ...
+    }: {
+      name = "${user.name}@${host.name}";
+      id = "56QERGR-JFANNUO-Q4RUWTF-W3QWMRT-54XRAHL-E2DEQRZ-LF727VM-F7IVRAQ";
+    };
+
     user = {config, ...}: {
       hashedPasswordFile = config.sops.secrets.tux-password.path;
     };

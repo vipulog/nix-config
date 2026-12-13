@@ -1,6 +1,6 @@
 {den, ...}: {
   den.aspects.personal.data.sync = let
-    sharedModule = {
+    mkSharedModule = {syncthingPeers}: {
       config,
       lib,
       ...
@@ -77,9 +77,16 @@
 
       knownDatasets = builtins.attrNames pd.datasets;
 
-      peers = helpers.connectedPeers {
+      connectedPeers = helpers.connectedPeers {
         inherit (cfg) device hubs extraLinks;
-        knownDevices = builtins.attrNames cfg.devices;
+
+        knownDevices =
+          if cfg.peers == null
+          then builtins.attrNames cfg.devices
+          else
+            builtins.filter
+            (d: builtins.elem d cfg.peers)
+            (builtins.attrNames cfg.devices);
       };
     in {
       options.personalSync = {
@@ -87,6 +94,12 @@
           type = types.nullOr types.str;
           default = null;
           description = "Key in `personalSync.devices` representing this node.";
+        };
+
+        peers = mkOption {
+          type = types.nullOr (types.listOf types.str);
+          default = null;
+          description = "Personal sync peer names (null means all).";
         };
 
         hubs = mkOption {
@@ -160,20 +173,22 @@
         personalSync = {
           hubs = ["glacier"];
 
-          devices = {
-            glacier = {
-              id = "GWKJUX2-RIITNN7-RCYJ3IH-TQQ25E6-CNU5GIU-X2BF25J-RGFHJLK-73XAXQ7";
-            };
+          peers = [
+            "glacier"
+            "tux@igloo"
+            "np2"
+          ];
 
-            igloo = {
-              id = "56QERGR-JFANNUO-Q4RUWTF-W3QWMRT-54XRAHL-E2DEQRZ-LF727VM-F7IVRAQ";
-            };
+          devices = lib.mkMerge [
+            (helpers.mkPeerDevices cfg.peers syncthingPeers)
 
-            np2 = {
-              id = "WCL2VTA-FIYGHZ2-KAF4EDY-IVM3JDJ-5EUUGNX-5R3DP6F-ZNKEA7A-7SMNWQJ";
-              excludeDatasets = ["projects"];
-            };
-          };
+            {
+              np2 = {
+                id = "WCL2VTA-FIYGHZ2-KAF4EDY-IVM3JDJ-5EUUGNX-5R3DP6F-ZNKEA7A-7SMNWQJ";
+                excludeDatasets = ["projects"];
+              };
+            }
+          ];
 
           excludeGroups = {
             devArtifacts.deletable = true;
@@ -188,12 +203,15 @@
         };
 
         services.syncthing.settings = {
-          devices = lib.genAttrs peers (peer: {
+          devices = lib.genAttrs connectedPeers (peer: {
             inherit (cfg.devices.${peer}) id;
           });
 
           folders = lib.listToAttrs (
-            map (helpers.mkFolder {inherit pd cfg peers;})
+            map (helpers.mkFolder {
+              inherit pd cfg;
+              peers = connectedPeers;
+            })
             (helpers.datasetsForDevice knownDatasets cfg.devices.${cfg.device})
           );
         };
@@ -208,19 +226,28 @@
     nixos = {
       host,
       lib,
+      syncthingPeers,
       ...
     }: {
-      imports = [sharedModule];
+      imports = [(mkSharedModule {inherit syncthingPeers;})];
       personalSync.device = lib.mkDefault host.name;
     };
 
     homeManager = {
       lib,
+      user,
+      home ? null,
       host ? null,
+      syncthingPeers,
       ...
-    }: {
-      imports = [sharedModule];
-      personalSync.device = lib.mkIf (host != null) (lib.mkDefault host.name);
+    }: let
+      deviceName =
+        if home != null
+        then home.name
+        else "${user.name}@${host.name}";
+    in {
+      imports = [(mkSharedModule {inherit syncthingPeers;})];
+      personalSync.device = lib.mkDefault deviceName;
     };
   };
 }

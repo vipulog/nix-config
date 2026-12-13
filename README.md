@@ -80,7 +80,8 @@ across scopes.
   `homeManager` forwards to `home-manager.users.<user>` when
   `"homeManager"` is in `user.classes`. Repo-specific cross-scope
   flows use custom classes (`persist-host`, `persist-user`,
-  `nix-substituters`, `nixpkgs-overlays`) and quirks (`identities`).
+  `nix-substituters`, `nixpkgs-overlays`) and quirks (`identities`,
+  `syncthingPeers`).
 - **Context vs module arguments**: aspect functions accepting Den
   context (`host`, `user`, `home`) run in Den's pipeline before module
   evaluation, whereas class functions (`config`, `pkgs`, `lib`,
@@ -186,6 +187,24 @@ declares the `identities` Den quirk for sharing public entity metadata
   standalone `den.homes` targets via `pipe.collectAll` (deduplicated with
   `lib.unique`).
 
+### Syncthing Peers (`syncthingPeers`)
+
+[`modules/den/features/syncthing/`](modules/den/features/syncthing/)
+declares the `syncthingPeers` Den quirk for sharing Syncthing device
+declarations (`{ name, id, ... }`) across fleets without coupling to
+`personalSync`:
+
+- **`den.policies.syncthing-peers`** (wired in
+  [`modules/den/default.nix`](modules/den/default.nix)) runs for every
+  declared host, hosted user, and standalone `den.homes` target,
+  collecting `syncthingPeers` via `pipe.collectAll` (deduplicated with
+  `lib.unique`).
+- **Emitter scope & naming**: host-level Syncthing emits
+  `{ inherit (host) name; id = "..."; }` from `{ host, ... }`, hosted
+  users emit `{ name = "${user.name}@${host.name}"; id = "..."; }`
+  from `{ host, user, ... }`, and standalone `den.homes` emit
+  `{ name = home.name; id = "..."; }` from `{ home, ... }`.
+
 ### Secrets & SSH Age Keys
 
 - [`modules/den/features/sops/`](modules/den/features/sops/) wires
@@ -228,10 +247,12 @@ single source of truth:
   persistence when `persist = true` — `os` emits to `persist-host` (when
   `rootDir` is set), and hosted `homeManager` emits home-relative paths to
   `persist-user` (when `rootDir` is at or inside `home.homeDirectory`).
-- **Sync & backup**: `personal.data.sync` compiles Syncthing hub/peer
-  topologies and `.stignore` patterns from `personalData`, while
-  `personal.data.backup` compiles Restic backup paths and exclusion rules
-  from the same datasets and `excludeGroups`.
+- **Sync & backup**: `personal.data.sync` reads Nix device IDs from
+  `syncthingPeers` (filtered by `personalSync.peers`), keeps non-Nix peers
+  and per-device dataset/exclude rules in `personalSync.devices`, and
+  compiles Syncthing hub/peer topologies and `.stignore` patterns from
+  `personalData`; `personal.data.backup` compiles Restic backup paths and
+  exclusion rules from the same datasets and `excludeGroups`.
 
 ### Adding a Host, User, or Feature
 
@@ -253,8 +274,10 @@ flake evaluation includes them.
   4. If the host includes `den.aspects.personal.secrets`, add
      `<host>.yaml` (and `<user>_<host>.yaml` if applicable) to
      `inputs.my-secrets/secrets/sops/` and enroll its SSH host key. If
-     it includes `den.aspects.personal.data.sync`, register the host
-     in `personalSync.devices` in
+     it includes `den.aspects.personal.data.sync`, emit
+     `syncthingPeers` (`{ name, id }`) on the host or `"<user>@<host>"`
+     aspect and add the device name to `personalSync.peers` (along
+     with non-Nix peers in `personalSync.devices`) in
      [`modules/den/features/personal/data/sync/default.nix`](modules/den/features/personal/data/sync/default.nix).
   5. Stage new files and run `nix flake check`.
 - **Add a user or standalone home**:
@@ -272,15 +295,20 @@ flake evaluation includes them.
      entity `includes` rather than shared `den.aspects.<user>`).
   4. If using `den.aspects.personal.secrets`, add `<user>_<host>.yaml`
      or `<user>.yaml` to `inputs.my-secrets/secrets/sops/` and enroll
-     the user's SSH key.
+     the user's SSH key. If using `den.aspects.personal.data.sync` (or
+     standalone `den.aspects.syncthing`), emit `syncthingPeers` on the
+     `"<user>@<host>"` aspect (`{ host, user, ... }`) or `den.homes`
+     aspect (`{ home, ... }`), and add personal sync peers to
+     `personalSync.peers`.
   5. Stage new files and run `nix flake check`.
 - **Add a feature**:
   1. Create `modules/den/features/<feature>/default.nix` defining
      `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
      `homeManager`, `user`, `persist-host`, `persist-user`,
      `nix-substituters`, `nixpkgs-overlays`) and quirks
-     (`identities`). Prefix helper files or folders with `_` so
-     `import-tree` does not auto-import them as `flake-parts` modules.
+     (`identities`, `syncthingPeers`). Prefix helper files or folders
+     with `_` so `import-tree` does not auto-import them as
+     `flake-parts` modules.
   2. If the feature needs a flake input, declare
      `flake-file.inputs.<name>` inside the module and regenerate
      `flake.nix` with `nix run .#write-flake`.

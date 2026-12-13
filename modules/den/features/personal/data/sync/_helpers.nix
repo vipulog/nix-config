@@ -47,6 +47,10 @@
       [device other]
       [other device]
     ];
+
+  mkPeerDevice = peer: {
+    ${peer.name}.id = lib.mkDefault peer.id;
+  };
 in rec {
   datasetsForDevice = knownDatasets: dev: let
     base =
@@ -135,4 +139,15 @@ in rec {
         })
       ]
     );
+
+  mkPeerDevices = allowedPeers: peers:
+    lib.pipe peers [
+      (
+        if allowedPeers == null
+        then lib.id
+        else builtins.filter (p: builtins.elem p.name allowedPeers)
+      )
+      (map mkPeerDevice)
+      lib.mkMerge
+    ];
 }
