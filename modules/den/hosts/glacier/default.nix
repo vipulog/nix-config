@@ -36,9 +36,9 @@
       identities,
       ...
     }: let
-      tuxIglooKeys = map (i: i.sshPublicKey) (
+      tuxKeys = map (i: i.sshPublicKey) (
         builtins.filter
-        (i: i.id == "tux@igloo" && i ? sshPublicKey)
+        (i: (i.user or null) == "tux" && i ? sshPublicKey)
         identities
       );
     in {
@@ -91,7 +91,7 @@
 
       users.users.root = {
         hashedPasswordFile = config.sops.secrets.root-password.path;
-        openssh.authorizedKeys.keys = tuxIglooKeys;
+        openssh.authorizedKeys.keys = tuxKeys;
       };
 
       personalData = {
