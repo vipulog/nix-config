@@ -39,6 +39,12 @@
       ];
     in {
       options.personalBackup = {
+        repository = mkOption {
+          type = types.str;
+          default = "b2:vipulog:personal-backup";
+          description = "Restic repository URL for personal backups.";
+        };
+
         datasets = mkOption {
           type = types.nullOr (types.listOf types.str);
           default = null;
@@ -56,7 +62,7 @@
         personalBackup.excludeDatasets = ["music"];
 
         services.restic.backups.personal-backup = {
-          repository = "b2:vipulog:personal-backup";
+          repository = lib.mkDefault cfg.repository;
           initialize = true;
 
           environmentFile = config.sops.templates.personal-backup-restic-b2-env.path;
