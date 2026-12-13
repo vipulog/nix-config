@@ -33,9 +33,9 @@
           homes, and aspects:
           - `default.nix` — global `den.default.includes` shared across entities
           - `hosts/` — host schema policy wiring (`default.nix`) and option
-            extensions (`channel.nix`), plus per-host definitions (`<host>/`),
-            including `<host>/users/default.nix` (`provides.to-users`) and
-            `<host>/users/<user>/` (`"<user>@<host>"`)
+            extensions (`channel.nix`, `deploy.nix`), plus per-host definitions
+            (`<host>/`), including `<host>/users/default.nix` (`provides.to-users`)
+            and `<host>/users/<user>/` (`"<user>@<host>"`)
           - `users/` — user schema policy wiring (`default.nix`) and shared user
             aspects (`<user>/`)
           - `homes/` — standalone Home Manager schema policy wiring
@@ -43,11 +43,12 @@
             or `"<user>@<host>"`)
           - `features/` — reusable cross-class Den aspects
         - [`modules/checks/`](modules/checks/),
+          [`modules/deploy/`](modules/deploy/),
           [`modules/devshell/`](modules/devshell/),
           [`modules/files/`](modules/files/),
           [`modules/pre-commit/`](modules/pre-commit/),
-          [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell,
-          generated repo files, git hooks, and formatting
+          [`modules/treefmt/`](modules/treefmt/) — flake checks, `deploy-rs`
+          outputs, devshell, generated repo files, git hooks, and formatting
       '';
     };
   };

@@ -1,6 +1,7 @@
 {den, ...}: {
   den.hosts.aarch64-linux.glacier = {
     channel = "unstable";
+    deploy.enable = true;
 
     users.root = {
       classes = ["user"];

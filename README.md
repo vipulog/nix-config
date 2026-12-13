@@ -27,9 +27,9 @@ contribute sections or subsections to `readme` (validated against
   homes, and aspects:
   - `default.nix` — global `den.default.includes` shared across entities
   - `hosts/` — host schema policy wiring (`default.nix`) and option
-    extensions (`channel.nix`), plus per-host definitions (`<host>/`),
-    including `<host>/users/default.nix` (`provides.to-users`) and
-    `<host>/users/<user>/` (`"<user>@<host>"`)
+    extensions (`channel.nix`, `deploy.nix`), plus per-host definitions
+    (`<host>/`), including `<host>/users/default.nix` (`provides.to-users`)
+    and `<host>/users/<user>/` (`"<user>@<host>"`)
   - `users/` — user schema policy wiring (`default.nix`) and shared user
     aspects (`<user>/`)
   - `homes/` — standalone Home Manager schema policy wiring
@@ -37,11 +37,12 @@ contribute sections or subsections to `readme` (validated against
     or `"<user>@<host>"`)
   - `features/` — reusable cross-class Den aspects
 - [`modules/checks/`](modules/checks/),
+  [`modules/deploy/`](modules/deploy/),
   [`modules/devshell/`](modules/devshell/),
   [`modules/files/`](modules/files/),
   [`modules/pre-commit/`](modules/pre-commit/),
-  [`modules/treefmt/`](modules/treefmt/) — flake checks, devshell,
-  generated repo files, git hooks, and formatting
+  [`modules/treefmt/`](modules/treefmt/) — flake checks, `deploy-rs`
+  outputs, devshell, generated repo files, git hooks, and formatting
 
 ## Den Architecture
 
@@ -113,6 +114,22 @@ to the matching nixpkgs, nix-darwin, and home-manager inputs via
 `lib.mkDefault`. Standalone `den.homes` targets do not read `channel`
 and always use the default (`unstable`) `nixpkgs` and `home-manager`
 inputs.
+
+### Remote Deployments (`deploy-rs`)
+
+[`modules/den/hosts/deploy.nix`](modules/den/hosts/deploy.nix) extends
+`den.schema.host` with a `deploy` submodule (`enable ? false`,
+`hostname ? config.hostName`, `sshUser ? "root"`, `user ? "root"`,
+`remoteBuild ? true`, plus optional rollback, SSH, timeout, group, and
+`extraConfig` overrides).
+
+[`modules/deploy/default.nix`](modules/deploy/default.nix) collects every
+host with `deploy.enable = true` into `flake.deploy.nodes.<host>` (such
+as `glacier`) and applies `inputs.deploy-rs.overlays.default` with the
+`deploy-rs` package replaced by `pkgs.deploy-rs` from `nixpkgs` (keeping
+the flake's `deploy-rs.lib` while avoiding compiling Rust from source).
+Matching nodes for the current `system` also expose `deploy-schema` and
+`deploy-activate` under `checks.<system>`.
 
 ### Ephemeral Persistence (`persist-host` & `persist-user`)
 
@@ -389,11 +406,15 @@ Ensure new `.nix` files are tracked by VCS (e.g., via `git add` or
 Inside the devshell (`nix develop`), `den.lib.nh.denShell` exposes
 `nh` wrapper commands for targets matching the current system
 (defaulting to `build`, e.g., `<os-target> test --ask` or
-`<target> switch --ask`), along with formatters and git hooks.
+`<target> switch --ask`), alongside `deploy` (`pkgs.deploy-rs`),
+formatters, and git hooks.
 
 ```sh
 # Enter devshell
 nix develop
+
+# Deploy a configured remote host (e.g. glacier)
+deploy .#glacier
 
 # Regenerate flake.nix and README.md
 nix run .#write-flake

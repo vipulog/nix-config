@@ -13,11 +13,15 @@
         Inside the devshell (`nix develop`), `den.lib.nh.denShell` exposes
         `nh` wrapper commands for targets matching the current system
         (defaulting to `build`, e.g., `<os-target> test --ask` or
-        `<target> switch --ask`), along with formatters and git hooks.
+        `<target> switch --ask`), alongside `deploy` (`pkgs.deploy-rs`),
+        formatters, and git hooks.
 
         ```sh
         # Enter devshell
         nix develop
+
+        # Deploy a configured remote host (e.g. glacier)
+        deploy .#glacier
 
         # Regenerate flake.nix and README.md
         nix run .#write-flake
@@ -48,6 +52,8 @@
     denShell = den.lib.nh.denShell {fromFlake = true;} pkgs;
   in {
     devshells.default = {
+      packages = [pkgs.deploy-rs];
+
       packagesFrom = [
         config.pre-commit.devShell
         config.treefmt.build.devShell

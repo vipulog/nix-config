@@ -33,6 +33,7 @@
         "entities"
         "routing"
         "channel"
+        "deploy"
         "ephemeral-host"
         "nixpkgs-overlays"
         "nix-substituters"
