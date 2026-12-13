@@ -31,12 +31,12 @@
     };
   };
 
-  imports = [inputs.devshell.flakeModule];
+  imports = [(inputs.devshell + "/flake-module.nix")];
 
   flake-file.inputs = {
     devshell = {
       url = "github:numtide/devshell";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
   };
 

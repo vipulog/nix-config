@@ -11,7 +11,7 @@
     den.url = "github:denful/den";
     devshell = {
       url = "github:numtide/devshell";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
     disko = {
       url = "github:nix-community/disko";
@@ -57,13 +57,7 @@
     };
     my-secrets = {
       url = "github:vipulog/nix-secrets/main";
-      inputs = {
-        flake-parts.follows = "flake-parts";
-        git-hooks-nix.follows = "git-hooks-nix";
-        import-tree.follows = "import-tree";
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
+      flake = false;
     };
     my-templates = {
       url = "github:vipulog/nix-templates";
