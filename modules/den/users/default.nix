@@ -3,7 +3,8 @@
     includes = [
       den.policies.user-persist
       den.policies.user-substituters
-      den.policies.user-overlays
+      den.policies.user-host-overlays
+      den.policies.user-home-overlays
     ];
   };
 }

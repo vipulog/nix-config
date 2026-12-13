@@ -101,6 +101,13 @@
       inherit (den.lib) policy;
       guard = {options, ...}: options ? nixpkgsOverlays;
       userHostGuard = {options, ...}: options ? nixpkgsUserOverlays;
+
+      hmRoute = policy.route {
+        fromClass = "nixpkgs-overlays";
+        intoClass = "homeManager";
+        path = ["nixpkgsOverlays"];
+        inherit guard;
+      };
     in {
       host-overlays = {host, ...}:
         lib.optional (host ? class) (
@@ -112,45 +119,39 @@
           }
         );
 
-      user-overlays = {
+      user-host-overlays = {
         host,
         user,
         home ? null,
         ...
-      }: let
-        hasHomeManager = builtins.elem "homeManager" (user.classes or []);
-      in
-        lib.optionals (host ? class && home == null) (
-          lib.concatLists [
-            [
-              (policy.route {
-                fromClass = "nixpkgs-overlays";
-                intoClass = host.class;
-                path = ["nixpkgsUserOverlays" user.name];
-                receiver = host;
-                guard = userHostGuard;
-              })
-            ]
-            (lib.optional hasHomeManager (
-              policy.route {
-                fromClass = "nixpkgs-overlays";
-                intoClass = "homeManager";
-                path = ["nixpkgsOverlays"];
-                inherit guard;
-              }
-            ))
-          ]
-        );
-
-      home-overlays = {home, ...}:
-        lib.optional (home != null) (
+      }:
+        lib.optional (host ? class && home == null) (
           policy.route {
             fromClass = "nixpkgs-overlays";
-            intoClass = "homeManager";
-            path = ["nixpkgsOverlays"];
-            inherit guard;
+            intoClass = host.class;
+            path = ["nixpkgsUserOverlays" user.name];
+            receiver = host;
+            guard = userHostGuard;
           }
         );
+
+      user-home-overlays = {
+        host,
+        user,
+        home ? null,
+        ...
+      }:
+        lib.optional (
+          host ? class
+          && home == null
+          && builtins.elem
+          "homeManager"
+          (user.classes or [])
+        )
+        hmRoute;
+
+      home-overlays = {home, ...}:
+        lib.optional (home != null) hmRoute;
     };
 
     aspects.nixpkgs = {
