@@ -1,10 +1,10 @@
 {inputs, ...}: {
-  imports = [inputs.git-hooks-nix.flakeModule];
+  imports = [(inputs.git-hooks-nix + "/flake-module.nix")];
 
   flake-file.inputs = {
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
   };
 

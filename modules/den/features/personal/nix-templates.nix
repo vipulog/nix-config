@@ -7,8 +7,6 @@
         nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
         import-tree.follows = "import-tree";
-        git-hooks-nix.follows = "git-hooks-nix";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
   };

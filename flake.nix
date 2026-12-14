@@ -6,7 +6,11 @@
   inputs = {
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        import-tree.follows = "import-tree";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
     den.url = "github:denful/den";
     deploy-rs = {
@@ -44,7 +48,7 @@
     };
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -67,10 +71,8 @@
       url = "github:vipulog/nix-templates";
       inputs = {
         flake-parts.follows = "flake-parts";
-        git-hooks-nix.follows = "git-hooks-nix";
         import-tree.follows = "import-tree";
         nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
     niri = {
@@ -111,9 +113,7 @@
       url = "github:vipulog/redirector-flake";
       inputs = {
         flake-parts.follows = "flake-parts";
-        git-hooks-nix.follows = "git-hooks-nix";
-        home-manager.follows = "home-manager";
-        treefmt-nix.follows = "treefmt-nix";
+        import-tree.follows = "import-tree";
       };
     };
     sable = {
@@ -126,7 +126,7 @@
     };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
   };
 }
