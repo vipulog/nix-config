@@ -254,9 +254,10 @@
       hasRootDir = options.personalData.rootDir.isDefined or false;
     in
       lib.optionalAttrs (hasPd && cfg.persist && hasRootDir) {
-        directories = lib.mapAttrs' (_: ds:
-          lib.nameValuePair ds.path {enable = lib.mkDefault true;})
-        cfg.datasets;
+        directories =
+          lib.mapAttrs' (_: ds:
+            lib.nameValuePair ds.path {enable = lib.mkDefault true;})
+          cfg.datasets;
       };
 
     persist-user = {
@@ -300,9 +301,10 @@
         else "${relRoot}/${ds.dir}";
     in
       lib.optionalAttrs (pd != null && pd.persist && relRoot != null) {
-        directories = lib.mapAttrs' (_: ds:
-          lib.nameValuePair (toHomeRelDir ds) {enable = lib.mkDefault true;})
-        pd.datasets;
+        directories =
+          lib.mapAttrs' (_: ds:
+            lib.nameValuePair (toHomeRelDir ds) {enable = lib.mkDefault true;})
+          pd.datasets;
       };
   };
 }
