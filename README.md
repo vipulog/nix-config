@@ -48,7 +48,7 @@ contribute sections or subsections to `readme` (validated against
 
 This configuration uses [`den`](https://den.denful.dev/) as a
 context-driven aspect pipeline: entities declare what exists, aspects
-declare per-class configuration, and policies route modules and quirks
+declare per-class configuration, and policies route modules and attributes
 across scopes.
 
 ### Entities & Aspect Composition
@@ -92,14 +92,14 @@ across scopes.
   `homeManager` forwards to `home-manager.users.<user>` when
   `"homeManager"` is in `user.classes`. Repo-specific cross-scope
   flows use custom classes (`persist-host`, `persist-user`,
-  `nix-substituters`, `nixpkgs-overlays`) and quirks (`identities`,
-  `syncthingPeers`).
+  `nix-substituters`, `nixpkgs-overlays`) and Den attributes
+  (`identities`, `syncthingPeers`).
 - **Context vs module arguments**: aspect functions accepting Den
   context (`host`, `user`, `home`) run in Den's pipeline before module
   evaluation, whereas class functions (`config`, `pkgs`, `lib`,
   `osConfig`, `options`) are NixOS, nix-darwin, Home Manager, or
   custom-class modules (which Den also wraps to accept context such as
-  `host`, `user`, `home` and quirks such as `identities` and
+  `host`, `user`, `home` and Den attributes such as `identities` and
   `syncthingPeers`).
 - **Inclusion over toggles**: feature presence is controlled by
   `includes` rather than per-feature `enable` flags.
@@ -219,8 +219,9 @@ Den class `nix-substituters` backed by the `nixSubstituters` option
 ### Entity Identities (`identities`)
 
 [`modules/den/features/identities/`](modules/den/features/identities/)
-declares the `identities` Den quirk for sharing public entity metadata
-(such as SSH public keys) across scopes without cross-host path imports:
+declares the `identities` typed Den attribute for sharing public entity
+metadata (such as SSH public keys) across scopes without cross-host path
+imports:
 
 - **`den.policies.identities`** (wired in
   [`modules/den/default.nix`](modules/den/default.nix)) runs for every
@@ -232,8 +233,8 @@ declares the `identities` Den quirk for sharing public entity metadata
 ### Syncthing Peers (`syncthingPeers`)
 
 [`modules/den/features/syncthing/`](modules/den/features/syncthing/)
-declares the `syncthingPeers` Den quirk for sharing Syncthing device
-declarations (`{ name, id, ... }`) across fleets without coupling to
+declares the `syncthingPeers` typed Den attribute for sharing Syncthing
+device declarations (`{ name, id }`) across fleets without coupling to
 `personalSync`:
 
 - **`den.policies.syncthing-peers`** (wired in
@@ -360,7 +361,7 @@ Ensure new `.nix` files are tracked by VCS (e.g., via `git add` or
   1. Create `modules/den/features/<feature>/default.nix` defining
      `den.aspects.<feature>` across classes (`os`, `nixos`, `darwin`,
      `homeManager`, `user`, `persist-host`, `persist-user`,
-     `nix-substituters`, `nixpkgs-overlays`) and quirks
+     `nix-substituters`, `nixpkgs-overlays`) and Den attributes
      (`identities`, `syncthingPeers`). Prefix helper files or folders
      with `_` so `import-tree` does not auto-import them as
      `flake-parts` modules.

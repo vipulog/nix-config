@@ -10,8 +10,9 @@ in {
 
     text = ''
       [`modules/den/features/identities/`](modules/den/features/identities/)
-      declares the `identities` Den quirk for sharing public entity metadata
-      (such as SSH public keys) across scopes without cross-host path imports:
+      declares the `identities` typed Den attribute for sharing public entity
+      metadata (such as SSH public keys) across scopes without cross-host path
+      imports:
 
       - **`den.policies.identities`** (wired in
         [`modules/den/default.nix`](modules/den/default.nix)) runs for every
@@ -23,7 +24,42 @@ in {
   };
 
   den = {
-    quirks.identities.description = "Public entity identities.";
+    attributes.identities = {
+      description = "Public entity identities.";
+
+      type = lib.types.submodule {
+        options = {
+          id = lib.mkOption {
+            type = lib.types.str;
+            example = "tux@igloo";
+            description = "Unique identifier for the entity.";
+          };
+
+          kind = lib.mkOption {
+            type = lib.types.enum ["host" "user" "home"];
+            description = "Entity scope kind that emitted this identity.";
+          };
+
+          host = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "Host name associated with this identity, if any.";
+          };
+
+          user = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "User name associated with this identity, if any.";
+          };
+
+          sshPublicKey = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "SSH public key for this identity, if any.";
+          };
+        };
+      };
+    };
 
     policies.identities = _: [
       (pipe.from "identities" [

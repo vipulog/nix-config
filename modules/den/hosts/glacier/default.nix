@@ -44,7 +44,7 @@
     }: let
       tuxKeys = map (i: i.sshPublicKey) (
         builtins.filter
-        (i: (i.user or null) == "tux" && i ? sshPublicKey)
+        (i: i.user == "tux" && i.sshPublicKey != null)
         identities
       );
     in {

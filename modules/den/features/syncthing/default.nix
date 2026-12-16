@@ -10,8 +10,8 @@ in {
 
     text = ''
       [`modules/den/features/syncthing/`](modules/den/features/syncthing/)
-      declares the `syncthingPeers` Den quirk for sharing Syncthing device
-      declarations (`{ name, id, ... }`) across fleets without coupling to
+      declares the `syncthingPeers` typed Den attribute for sharing Syncthing
+      device declarations (`{ name, id }`) across fleets without coupling to
       `personalSync`:
 
       - **`den.policies.syncthing-peers`** (wired in
@@ -28,7 +28,23 @@ in {
   };
 
   den = {
-    quirks.syncthingPeers.description = "Syncthing peer device declarations.";
+    attributes.syncthingPeers = {
+      description = "Syncthing peer device declarations.";
+
+      type = lib.types.submodule {
+        options = {
+          name = lib.mkOption {
+            type = lib.types.str;
+            description = "Unique Syncthing peer device name.";
+          };
+
+          id = lib.mkOption {
+            type = lib.types.str;
+            description = "Syncthing device ID.";
+          };
+        };
+      };
+    };
 
     policies.syncthing-peers = _: [
       (pipe.from "syncthingPeers" [
